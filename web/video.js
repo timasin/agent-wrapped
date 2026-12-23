@@ -1,7 +1,10 @@
 // The same timeline renders previews and recordings without a server.
 const play = $("#play"), video = $("#video"), statusLine = $("#status");
 const counter = new Intl.NumberFormat("en-US", {notation:"compact",maximumFractionDigits:2});
-const duration = 15000;
+const cardDuration = 3000;
+const duration = names.length * cardDuration;
+const timeLabel = duration / 1000 + "s";
+play.textContent = "Play " + timeLabel + " recap";
 const formats = ["video/mp4;codecs=avc1.420028", "video/webm;codecs=vp8", "video/webm"];
 const supported = formats.filter(type => c.captureStream && window.MediaRecorder?.isTypeSupported?.(type));
 let playing = null;
@@ -22,32 +25,12 @@ function confetti(p) {
 }
 
 function frame(ms) {
-  // Reserve the closing two seconds for the invitation.
-  const length = 13000 / names.length;
-  const index = Math.floor(ms / length);
-  const phase = (ms % length) / length;
-  if (ms < 13000) {
-    draw(Math.min(index,names.length-1),phase);
-    if (index===1 || index===names.length-2) confetti(phase);
-    // Brief wipe into each new chapter.
-    if (index && phase < .09) box(0,70,540*(1-ease(phase/.09)),537,K);
-  } else {
-    alt = [];
-    const p = (ms-13000)/2000;
-    box(0,0,540,675,L);
-    t(">_ AGENT WRAPPED"+(r.Demo?"  /  DEMO":""),48,17,38,K,true);
-    box(38,68,464,2,K);
-    t("That was my "+r.Year+".",155,48);
-    t("What’s yours?",230,68);
-    cat(198,267+25*(1-ease(p*4))+6*Math.sin(p*9),10,W);
-    star(100,338,4,K);
-    star(440,389,3,K);
-    box(38,506,464,80,K);
-    t("npx @agent-wrapped/cli",557,30,65,L,true);
-    box(38,608,464,2,K);
-    t(r.Coverage,650,16);
-    confetti(p);
-  }
+  const index = Math.min(names.length - 1, Math.floor(ms / cardDuration));
+  const phase = Math.min(1, (ms - index * cardDuration) / cardDuration);
+  draw(index, phase);
+  if (index === 1 || index >= names.length - 2) confetti(phase);
+  // Keep the invitation in the header so the final card gets its full slot.
+  if (index === names.length - 1) t("What’s yours?", 48, 16, 310, K, true);
   box(0,0,540*ms/duration,5,"#f03789");
 }
 
@@ -57,7 +40,7 @@ function finish(job, message) {
   playing=null;
   document.querySelectorAll("button").forEach(b=>b.disabled=false);
   video.disabled=!supported.length;
-  play.textContent="Replay 15s";
+  play.textContent="Replay " + timeLabel;
   statusLine.textContent=message;
   draw(job.selected);
 }

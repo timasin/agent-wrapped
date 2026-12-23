@@ -29,7 +29,7 @@ jobs:
           (cd dist && sha256sum -c SHA256SUMS.txt)
           unzip -q dist/agent-wrapped-linux-amd64.zip -d smoke
           smoke/agent-wrapped -demo -format html > smoke/report.html
-          grep -q 'Play 15s recap' smoke/report.html
+          grep -q 'Play recap' smoke/report.html
       - uses: actions/upload-artifact@v4
         with:
           name: standalone

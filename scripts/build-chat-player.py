@@ -13,8 +13,7 @@ shared = (shared.replace('r.HistoryOnly[n]', 'false')
           .replace(' + " days with tokens, " + r.HistoryDays + " history-only days"', ' + " active days"'))
 player = (root / "scripts/chat-player.js").read_text()
 controls = app[app.index('$("#prev").onclick'):]
-movie = (web / "video.js").read_text().replace("npx @agent-wrapped/cli", "github.com/timasin/agent-wrapped")
-movie = movie.replace('"That was my "+r.Year+"."', 'r.Year==="AI"?"That was my year.":"That was my "+r.Year+"."')
+movie = (web / "video.js").read_text()
 html = (web / "index.html").read_text()
 for key, value in {"styles.css": (web / "styles.css").read_text(), "data": "/*DATA*/",
                    "personas.js": shared, "app.js": player + controls, "video.js": movie}.items():

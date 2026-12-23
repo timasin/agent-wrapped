@@ -22,7 +22,7 @@ The skill returns cards in the chat. Where Python and file downloads are availab
 
 - **Save card** downloads a 1080 × 1350 PNG.
 - **Print / Save PDF** gives you a carousel with one page per card.
-- **Play 15s recap** previews the animation. **Save video** records it as MP4 or WebM in supported browsers. Keep the tab visible for 15 seconds.
+- **Play recap** previews the animation. **Save video** records it as MP4 or WebM in supported browsers. Keep the tab visible for the full replay. Each card gets three seconds, so six cards run 18 seconds and seven run 21.
 
 Highlights have a cover and up to five story cards. Export-based replays add measured activity and rankings. Review the cards before sharing. Skill availability and tools vary by account and workspace.
 
@@ -47,7 +47,7 @@ The calculator counts dated user messages, conversations and active days. It fin
 
 ## Coding edition
 
-For **Claude Code and Codex** users, the separate local app creates up to seven cards and a 15-second video from saved coding logs. It runs offline without an AI account. The downloads, npm command and technical reference below apply only to the coding edition.
+For **Claude Code and Codex** users, the separate local app creates up to seven cards and an 18- or 21-second video from saved coding logs. It runs offline without an AI account. The downloads, npm command and technical reference below apply only to the coding edition.
 
 [**Download the coding app**](#download-and-run) · [**Run with npm**](#run-with-one-command)
 
@@ -166,7 +166,7 @@ Each path can point to a directory or a single JSONL file. **Providing either pa
 
 Swipe, use the arrow keys or select a chapter. Choose **Save card** for a 1080 × 1350 PNG. For a LinkedIn carousel, choose **Print / Save PDF**, select your browser's PDF destination and check that the preview shows one page per card.
 
-Choose **Play 15s recap** for an animated preview. **Save video** records the 1080 × 1350 canvas locally in real time. Keep the tab visible for 15 seconds. The browser saves a silent H.264 MP4 when supported, otherwise WebM. Recording requires browser support for canvas capture and MediaRecorder. No camera, microphone, or screen recording permission is needed.
+Choose **Play recap** for an animated preview. **Save video** records the 1080 × 1350 canvas locally in real time. Keep the tab visible for the full replay. Each card gets three seconds, so six cards run 18 seconds and seven run 21. The browser saves a silent H.264 MP4 when supported, otherwise WebM. Recording requires browser support for canvas capture and MediaRecorder. No camera, microphone, or screen recording permission is needed.
 
 Cards and videos include the local-history disclaimer. The demo uses a separate simulated-data label.
 

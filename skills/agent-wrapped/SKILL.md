@@ -27,7 +27,7 @@ Count dated user messages on the selected ChatGPT branch (all visible user nodes
 
 ## Share the replay
 
-Link the generated HTML file prominently. Explain that opening it in a browser enables swipe navigation, Save card (PNG), Print / Save PDF, Play 15s recap and Save video (MP4 or WebM depending on browser support). Keep the tab visible for recording. These are controls in the replay. Do not claim a video or PDF was exported unless you actually created it. Highlights have no measured activity grid or rankings. Never fill gaps with invented data.
+Link the generated HTML file prominently. Explain that opening it in a browser enables swipe navigation, Save card (PNG), Print / Save PDF, Play recap and Save video (MP4 or WebM depending on browser support). Each card gets three seconds. Six cards run 18 seconds and seven run 21. Keep the tab visible for recording. These are controls in the replay. Do not claim a video or PDF was exported unless you actually created it. Highlights have no measured activity grid or rankings. Never fill gaps with invented data.
 
 ## Coding only
 
