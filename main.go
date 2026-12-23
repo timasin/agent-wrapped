@@ -56,7 +56,7 @@ func (r Report) Bars() []bar {
 }
 
 func run() error {
-	year := flag.Int("year", time.Now().UTC().Year(), "UTC calendar year")
+	year := flag.Int("year", time.Now().Year(), "calendar year")
 	claude := flag.String("claude", "", "Claude Code projects directory or JSONL file")
 	codex := flag.String("codex", "", "Codex sessions directory or JSONL file")
 	format := flag.String("format", "browser", "browser, html, text, json or svg")
@@ -108,7 +108,7 @@ func run() error {
 		fmt.Fprintf(os.Stderr, "Skipped %d malformed or unsupported records\n", r.Skipped)
 	}
 	if r.Sessions == 0 {
-		return fmt.Errorf("no usage found for %d UTC, check -year, -claude and -codex", r.Year)
+		return fmt.Errorf("no usage found for %d, check -year, -claude and -codex", r.Year)
 	}
 	switch *format {
 	case "html", "browser":
@@ -130,7 +130,7 @@ func run() error {
 		if r.MostUsedToolCount > 0 {
 			fmt.Printf("Most-used tool: %s (%d calls)\n", r.MostUsedTool, r.MostUsedToolCount)
 		}
-		fmt.Printf("AGENT WRAPPED / %d UTC\n%s tokens · %d sessions · %d active days · peak %s\n", r.Year, number(r.Tokens()), r.Sessions, r.ActiveDays, r.PeakDay)
+		fmt.Printf("AGENT WRAPPED / %d\n%s tokens · %d sessions · %d active days · peak %s\n", r.Year, number(r.Tokens()), r.Sessions, r.ActiveDays, r.PeakDay)
 		fmt.Printf("Uncached input %s | Output %s | Cache reads %s | Cache writes %s\n", number(r.Input), number(r.Output), number(r.CacheReads), number(r.CacheWrites))
 		for _, a := range []string{"Claude Code", "Codex"} {
 			if n := r.Agents[a]; n > 0 {

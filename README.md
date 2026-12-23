@@ -60,13 +60,13 @@ The last command opens your recap in your default browser. The compiled executab
 
 ## How much of my year does it cover?
 
-By default, the CLI selects the **current calendar year in UTC**, from January 1 through the latest available activity in that year. To revisit a specific year, run:
+By default, the CLI selects the **current calendar year**, from January 1 through the latest available activity in that year. To revisit a specific year, run:
 
 ```sh
 ./agent-wrapped -year 2026
 ```
 
-Each event is assigned to a year by its UTC timestamp. A session crossing New Year's Eve can appear in both years, with only the relevant events counted in each report.
+The CLI uses your computer’s local clock when grouping events by year, day and hour. Cached dates without a timestamp stay on their recorded calendar day. A session crossing New Year's Eve can appear in both years, with only the relevant events counted in each report.
 
 **The recap is only as complete as your local logs.** If you changed laptops in October and only have logs from October onward, the recap covers those months. It cannot recover deleted logs or fetch history from your provider. The default scan also checks `~/.claude/history.jsonl` timestamps and dated activity in `~/.claude/stats-cache.json`. These sources can recover calendar days without restoring missing token counts. Explicit agent paths disable this extra scan. A blank day in the heatmap can mean no activity or missing records. The CLI cannot tell which.
 
@@ -137,7 +137,7 @@ Unknown or private deployment names stay off the card. Their tokens still count 
 
 ### Recorded tool calls
 
-The agent records card, text and JSON count Claude Code assistant `tool_use` blocks and Codex `response_item` entries of type `function_call` or `custom_tool_call`. The scanner checks their UTC timestamps independently of token events. Results are excluded. Repeated call IDs within each agent count once. Missing IDs can lead to overcounting.
+The agent records card, text and JSON count Claude Code assistant `tool_use` blocks and Codex `response_item` entries of type `function_call` or `custom_tool_call`. The scanner checks their timestamps independently of token events. Results are excluded. Repeated call IDs within each agent count once. Missing IDs can lead to overcounting.
 
 These are requests, including ones that may fail or be denied. Zero means no supported calls were observed. Arguments and commands are excluded from reports. You still need at least one usage event to generate a report.
 
@@ -155,10 +155,10 @@ The developer type card shows the strongest matching pattern, a measured reason 
 
 | Personality | Pattern | Threshold → strong signal |
 | --- | --- | --- |
-| Midnight Operator | Events from 22:00 to before 05:00 UTC | 40% → 85% |
+| Midnight Operator | Events from 22:00 to before 05:00 | 40% → 85% |
 | Weekend Warrior | Saturday or Sunday events | 45% → 90% |
-| Early Bird | Events from 05:00 to before 09:00 UTC | 40% → 85% |
-| Corporate Coder | Weekday events from 09:00 to before 17:00 UTC | 80% → 100% |
+| Early Bird | Events from 05:00 to before 09:00 | 40% → 85% |
+| Corporate Coder | Weekday events from 09:00 to before 17:00 | 80% → 100% |
 | Sprint Specialist | Tokens in the busiest rolling 30 days, with activity spanning over 30 calendar days | 50% → 95% |
 | December Convert | All recorded tokens in December | 1 → 15 active days |
 | AI Polygamist | Token share of the less used agent | 25% → 50% |

@@ -93,6 +93,7 @@ type sessionStats struct {
 }
 
 type Tracker struct {
+	location   *time.Location
 	toolCounts map[string]int
 	leader     string
 	Report
@@ -102,7 +103,7 @@ type Tracker struct {
 }
 
 func New(year int) *Tracker {
-	return &Tracker{toolCounts: map[string]int{}, Report: Report{Year: year, Models: map[string]int64{}, Agents: map[string]int64{}}, days: map[string]int64{}, sessions: map[string]sessionStats{}, seen: map[string]bool{}}
+	return &Tracker{location: time.Local, toolCounts: map[string]int{}, Report: Report{Year: year, Models: map[string]int64{}, Agents: map[string]int64{}}, days: map[string]int64{}, sessions: map[string]sessionStats{}, seen: map[string]bool{}}
 }
 
 func (t *Tracker) scan(reader io.Reader, agent, session string) error {
@@ -117,7 +118,7 @@ func (t *Tracker) scan(reader io.Reader, agent, session string) error {
 		}
 		// Calls may occur without usage or in separate chunks of one message.
 		if e.Type == "assistant" && agent == "Claude Code" || e.Type == "response_item" && agent == "Codex" {
-			if stamp, err := time.Parse(time.RFC3339Nano, e.Timestamp); err == nil && stamp.UTC().Year() == t.Year {
+			if stamp, err := time.Parse(time.RFC3339Nano, e.Timestamp); err == nil && stamp.In(t.location).Year() == t.Year {
 				t.countCalls(e, agent)
 			}
 		}
@@ -174,7 +175,7 @@ func (t *Tracker) scan(reader io.Reader, agent, session string) error {
 			t.Skipped++
 			continue
 		}
-		stamp = stamp.UTC()
+		stamp = stamp.In(t.location)
 		if stamp.Year() != t.Year || t.seen[key] {
 			continue
 		}

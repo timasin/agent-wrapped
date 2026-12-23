@@ -56,10 +56,10 @@ func profile(r Report) Persona {
 		add(name, fmt.Sprintf("%.0f%% %s", 100*v, label), v, start, end)
 	}
 	if r.Events >= 10 {
-		percent("Midnight Operator", "of events at night (UTC)", float64(night)/events, .4, .85)
+		percent("Midnight Operator", "of events at night", float64(night)/events, .4, .85)
 		percent("Weekend Warrior", "of events on weekends", float64(r.WeekendEvents)/events, .45, .9)
-		percent("Early Bird", "of events from 05–09 UTC", float64(early)/events, .4, .85)
-		percent("Corporate Coder", "weekday 9–5 events (UTC)", float64(r.OfficeEvents)/events, .8, 1)
+		percent("Early Bird", "of events from 05–09", float64(early)/events, .4, .85)
+		percent("Corporate Coder", "weekday 9–5 events", float64(r.OfficeEvents)/events, .8, 1)
 		if last-first >= 30 {
 			percent("Sprint Specialist", "of tokens in 30 days", float64(peak)/total, .5, .95)
 		}

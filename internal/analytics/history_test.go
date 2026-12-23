@@ -8,7 +8,7 @@ import (
 
 func TestActivityCalendar(t *testing.T) {
 	dir := t.TempDir()
-	tr := New(2026)
+	tr := utcTracker(2026)
 	if err := tr.LoadActivity(dir); err != nil {
 		t.Fatal(err)
 	}

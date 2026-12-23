@@ -39,7 +39,7 @@ func (t *Tracker) LoadActivity(dir string) error {
 			t.Skipped++
 		} else {
 			date := func(s string) {
-				d, err := time.Parse(time.DateOnly, s)
+				d, err := time.ParseInLocation(time.DateOnly, s, t.location)
 				if err != nil {
 					t.Skipped++
 					return
@@ -74,7 +74,7 @@ func (t *Tracker) LoadActivity(dir string) error {
 				t.Skipped++
 				continue
 			}
-			mark(time.UnixMilli(e.Timestamp).UTC())
+			mark(time.UnixMilli(e.Timestamp).In(t.location))
 		}
 		problems = append(problems, s.Err())
 	} else if !os.IsNotExist(err) {

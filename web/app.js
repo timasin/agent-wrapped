@@ -18,7 +18,7 @@ const topAgent = Object.keys(r.Agents).sort(
   (a, b) => r.Agents[b] - r.Agents[a],
 )[0];
 $("h1").textContent = r.Year + " replay";
-$("strong").textContent = r.Demo ? "Demo data" : "Local data · UTC";
+$("strong").textContent = r.Demo ? "Demo data" : "Local data";
 let i = 0,
   start,
   alt;
@@ -192,7 +192,7 @@ function draw(j) {
   let bg = card === "podium" ? "#d7ed70" : [L, W, K, P, V, L][card],
     ink = card == 2 ? W : K;
   box(0, 0, 540, 675, bg);
-  t(">_ AGENT WRAPPED" + (r.Demo ? "  /  DEMO" : "  /  UTC"), 48, 17, 38, ink, true);
+  t(">_ AGENT WRAPPED" + (r.Demo ? "  /  DEMO" : ""), 48, 17, 38, ink, true);
   t(String(r.Year), 48, 17, 459, ink, true);
   for (let y of [68, 608]) box(38, y, 464, 2, ink);
   t("npx @agent-wrapped/cli",
@@ -252,7 +252,7 @@ function draw(j) {
       box(441, 92, 60, 54, K);
       star(391, 176, 3, W);
       star(366, 111, 2, W);
-      t("My busiest hour (UTC).", 252, 37, 38, W);
+      t("My busiest hour.", 252, 37, 38, W);
       t(
         hour < 6 || hour >= 22
           ? "Apparently, I work the night shift."

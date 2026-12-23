@@ -6,7 +6,7 @@ import (
 )
 
 func TestClaude(t *testing.T) {
-	tr := New(2026)
+	tr := utcTracker(2026)
 	line := `{"type":"assistant","timestamp":"2026-01-01T01:00:00+01:00","sessionId":"s","message":{"id":"m","usage":{"input_tokens":10,"cache_read_input_tokens":23,"cache_creation_input_tokens":4,"output_tokens":5}}}` + "\n"
 	for _, file := range []string{"original", "copy"} {
 		if err := tr.scan(strings.NewReader(line), "Claude Code", file); err != nil {
@@ -19,7 +19,7 @@ func TestClaude(t *testing.T) {
 }
 
 func TestCodex(t *testing.T) {
-	tr := New(2026)
+	tr := utcTracker(2026)
 	line := `{"type":"event_msg","timestamp":"2026-12-01T00:00:00Z","payload":{"type":"token_count","info":{"last_token_usage":{"input_tokens":100,"cached_input_tokens":80,"output_tokens":7,"reasoning_output_tokens":4},"total_token_usage":{"total_tokens":999}}}}` + "\n"
 	data := "broken\n" + line + line + strings.Replace(line, "999", "1106", 1)
 	if err := tr.scan(strings.NewReader(data), "Codex", "a"); err != nil {
@@ -31,7 +31,7 @@ func TestCodex(t *testing.T) {
 }
 
 func TestYearBoundary(t *testing.T) {
-	tr := New(2026)
+	tr := utcTracker(2026)
 	data := `{"type":"assistant","timestamp":"2026-01-01T00:01:00+01:00","message":{"usage":{"input_tokens":100}}}`
 	if err := tr.scan(strings.NewReader(data), "Claude Code", "a"); err != nil {
 		t.Fatal(err)
@@ -42,7 +42,7 @@ func TestYearBoundary(t *testing.T) {
 }
 
 func TestSessionRecords(t *testing.T) {
-	tr := New(2024)
+	tr := utcTracker(2024)
 	line := `{"type":"assistant","timestamp":"2024-12-31T23:15:00Z","sessionId":"a","message":{"usage":{"input_tokens":11}}}` + "\n"
 	if err := tr.scan(strings.NewReader(line+strings.Replace(line, "23:15", "21:00", 1)), "Claude Code", "log"); err != nil {
 		t.Fatal(err)
@@ -53,7 +53,7 @@ func TestSessionRecords(t *testing.T) {
 }
 
 func TestToolCalls(t *testing.T) {
-	tr := New(2026)
+	tr := utcTracker(2026)
 	claude := `{"timestamp":"2026-03-01T00:00:00Z","type":"assistant","message":{"content":[{"type":"tool_use","id":"a"},{"type":"tool_use","id":"b"},{"type":"tool_result"}]}}` + "\n"
 	codex := `{"timestamp":"2026-03-01T00:00:00Z","type":"response_item","payload":{"type":"function_call","call_id":"c"}}` + "\n"
 	if err := tr.scan(strings.NewReader(claude+claude), "Claude Code", "x"); err != nil {
@@ -68,7 +68,7 @@ func TestToolCalls(t *testing.T) {
 }
 
 func TestSessionDurationBuckets(t *testing.T) {
-	tr := New(2026)
+	tr := utcTracker(2026)
 	line := `{"timestamp":"2026-01-03T00:00:00Z","type":"assistant","message":{"usage":{"input_tokens":10}}}` + "\n"
 	if err := tr.scan(strings.NewReader(line+line+strings.Replace(line, "00:00:00", "07:00:00", 1)), "Claude Code", "x"); err != nil {
 		t.Fatal(err)
@@ -79,7 +79,7 @@ func TestSessionDurationBuckets(t *testing.T) {
 }
 
 func TestMostUsedTool(t *testing.T) {
-	tr := New(2026)
+	tr := utcTracker(2026)
 	scan := func(agent, record string) {
 		t.Helper()
 		if err := tr.scan(strings.NewReader(record+"\n"), agent, "file"); err != nil {
@@ -112,7 +112,7 @@ func TestMostUsedTool(t *testing.T) {
 }
 
 func TestModelPodium(t *testing.T) {
-	tr := New(2026)
+	tr := utcTracker(2026)
 	line := `{"type":"assistant","timestamp":"2026-03-04T00:00:00Z","message":{"id":"m","model":"claude-sonnet-4-5-20250929","usage":{"input_tokens":10,"cache_read_input_tokens":30,"cache_creation_input_tokens":4,"output_tokens":6}}}` + "\n"
 	if err := tr.scan(strings.NewReader(line+line), "Claude Code", "x"); err != nil {
 		t.Fatal(err)
