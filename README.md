@@ -9,15 +9,15 @@ Turn your Claude Code and Codex session history into six shareable cards. See ho
 On macOS, Linux or Windows with Node.js 18+ and npm, run this from any directory:
 
 ```sh
-npx -y github:timasin/agent-wrapped
+npx -y https://codeload.github.com/timasin/agent-wrapped/tar.gz/main
 ```
 
-Your recap opens in the browser. The first run downloads a checksum-verified native executable for your platform. No Go build, manual clone or API key is required. npm may use Git to resolve the GitHub package.
+Your recap opens in the browser. The first run downloads a checksum-verified native executable for your platform. No Go build, manual clone or API key is required. The archive URL works without Git.
 
 To try fictional data without reading session logs:
 
 ```sh
-npx -y github:timasin/agent-wrapped -demo
+npx -y https://codeload.github.com/timasin/agent-wrapped/tar.gz/main -demo
 ```
 
 ### Install and run without Node.js on macOS or Linux
