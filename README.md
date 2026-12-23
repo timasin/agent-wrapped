@@ -4,6 +4,22 @@ Turn your Claude Code and Codex session history into up to seven shareable cards
 
 **You can install it at the end of the year.** Agent Wrapped reads logs your coding agents already saved on this machine. It runs offline, without an API key, account or LLM.
 
+## Download and run
+
+No npm, Node.js or Go required. Choose your computer below. The app opens the recap in your default browser.
+
+| System | Intel or AMD (x64) | ARM64 |
+| --- | --- | --- |
+| macOS | [Intel Mac ZIP](https://github.com/timasin/agent-wrapped/releases/latest/download/agent-wrapped-macos-amd64.zip) | [Apple silicon ZIP](https://github.com/timasin/agent-wrapped/releases/latest/download/agent-wrapped-macos-arm64.zip) |
+| Windows | [Windows x64 EXE](https://github.com/timasin/agent-wrapped/releases/latest/download/agent-wrapped-windows-amd64.exe) | [Windows ARM64 EXE](https://github.com/timasin/agent-wrapped/releases/latest/download/agent-wrapped-windows-arm64.exe) |
+| Linux | [Linux x64 ZIP](https://github.com/timasin/agent-wrapped/releases/latest/download/agent-wrapped-linux-amd64.zip) | [Linux ARM64 ZIP](https://github.com/timasin/agent-wrapped/releases/latest/download/agent-wrapped-linux-arm64.zip) |
+
+- **Mac** — Extract the ZIP and open `Agent-Wrapped.command`. Choose Apple silicon for M-series Macs.
+- **Windows** — Open the downloaded EXE. Most Intel and AMD PCs use x64.
+- **Linux** — Extract the ZIP and run `./agent-wrapped` from the extracted directory.
+
+These builds are unsigned. macOS or Windows may restrict them. [Release notes](https://github.com/timasin/agent-wrapped/releases/latest) and [SHA-256 checksums](https://github.com/timasin/agent-wrapped/releases/latest/download/SHA256SUMS.txt) are available for each release.
+
 ## Run with one command
 
 On macOS, Linux or Windows with Node.js 18+ and npm, run this from any directory:
