@@ -8,6 +8,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
+	"sort"
 	"strings"
 	"time"
 )
@@ -25,21 +27,46 @@ type Event struct {
 	Timestamp                  string
 	Type, SessionID, RequestID string
 	Message                    struct {
-		ID      string
-		Usage   *Usage
-		Content json.RawMessage
+		ID, Model string
+		Usage     *Usage
+		Content   json.RawMessage
 	}
 	Payload struct {
-		Type, ID, Name string
-		CallID         string `json:"call_id"`
-		Info           *struct {
+		Type, ID, Name, Model string
+		CallID                string `json:"call_id"`
+		Info                  *struct {
+			Model string
 			Last  *Usage `json:"last_token_usage"`
 			Total *Usage `json:"total_token_usage"`
 		}
 	}
 }
 
+// Only expose recognizable model IDs. Custom deployment names can be private.
+var publicModel = regexp.MustCompile(`^(claude-((sonnet|haiku|opus)-[0-9]+([.-][0-9]+)*|[0-9]+(-[0-9]+)?-(sonnet|haiku|opus))(-[0-9]{8}|-latest)?|gpt-[0-9]+(o|[.][0-9]+)?(-(codex|mini|nano|max|pro|spark|chat|latest|[0-9]{4}-[0-9]{2}-[0-9]{2}))*|o[134](-mini|-pro)?|deepseek-(v[0-9]+([.][0-9]+)?|r1|chat|reasoner)(-flash|-pro)?)$`)
+
+type ModelTotal struct {
+	Name   string
+	Tokens int64
+}
+
+func (r Report) Podium() []ModelTotal {
+	var models []ModelTotal
+	for name, n := range r.Models {
+		models = append(models, ModelTotal{name, n})
+	}
+	sort.Slice(models, func(i, j int) bool {
+		if models[i].Tokens == models[j].Tokens {
+			return models[i].Name < models[j].Name
+		}
+		return models[i].Tokens > models[j].Tokens
+	})
+	return models[:min(3, len(models))]
+}
+
 type Report struct {
+	Models                                                                            map[string]int64
+	UnattributedTokens                                                                int64
 	MostUsedTool                                                                      string
 	MostUsedToolCount                                                                 int
 	Year, Sessions, ActiveDays, Skipped                                               int
@@ -73,10 +100,11 @@ type Tracker struct {
 }
 
 func New(year int) *Tracker {
-	return &Tracker{toolCounts: map[string]int{}, Report: Report{Year: year, Agents: map[string]int64{}}, days: map[string]int64{}, sessions: map[string]sessionStats{}, seen: map[string]bool{}}
+	return &Tracker{toolCounts: map[string]int{}, Report: Report{Year: year, Models: map[string]int64{}, Agents: map[string]int64{}}, days: map[string]int64{}, sessions: map[string]sessionStats{}, seen: map[string]bool{}}
 }
 
 func (t *Tracker) scan(reader io.Reader, agent, session string) error {
+	var turnModel string
 	s := bufio.NewScanner(reader)
 	s.Buffer(make([]byte, 65536), 64<<20)
 	for s.Scan() {
@@ -91,6 +119,7 @@ func (t *Tracker) scan(reader io.Reader, agent, session string) error {
 				t.countCalls(e, agent)
 			}
 		}
+		var model string
 		var u Usage
 		var key string
 		if agent == "Claude Code" {
@@ -98,6 +127,7 @@ func (t *Tracker) scan(reader io.Reader, agent, session string) error {
 				continue
 			}
 			u = *e.Message.Usage
+			model = e.Message.Model
 			if e.SessionID != "" {
 				session = e.SessionID
 			}
@@ -105,8 +135,14 @@ func (t *Tracker) scan(reader io.Reader, agent, session string) error {
 				key = agent + ":" + e.Message.ID
 			}
 		} else {
-			if e.Type == "session_meta" && e.Payload.ID != "" {
-				session = e.Payload.ID
+			switch e.Type {
+			case "session_meta":
+				turnModel = ""
+				if e.Payload.ID != "" {
+					session = e.Payload.ID
+				}
+			case "turn_context":
+				turnModel = e.Payload.Model
 			}
 			info := e.Payload.Info
 			if e.Type != "event_msg" || e.Payload.Type != "token_count" || info == nil {
@@ -115,6 +151,13 @@ func (t *Tracker) scan(reader io.Reader, agent, session string) error {
 			if info.Last == nil {
 				t.Skipped++
 				continue
+			}
+			model = info.Model
+			if model == "" {
+				model = e.Payload.Model
+			}
+			if model == "" {
+				model = turnModel
 			}
 			u = *info.Last
 			// Codex input already includes cache hits.
@@ -170,6 +213,12 @@ func (t *Tracker) scan(reader io.Reader, agent, session string) error {
 		t.CacheReads += u.Read
 		t.CacheWrites += u.Write
 		t.Agents[agent] += total
+		model = strings.ToLower(strings.TrimSpace(model))
+		if len(model) <= 64 && publicModel.MatchString(model) {
+			t.Models[model] += total
+		} else {
+			t.UnattributedTokens += total
+		}
 		t.Months[stamp.Month()-1] += total
 		day := stamp.Format("2006-01-02")
 		t.days[day] += total

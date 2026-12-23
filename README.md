@@ -1,6 +1,6 @@
 # Agent Wrapped
 
-Turn your Claude Code and Codex session history into six shareable cards. See how many tokens you used, when you coded most and which developer personality fits your habits.
+Turn your Claude Code and Codex session history into up to seven shareable cards. See how many tokens you used, when you coded most and which developer personality fits your habits.
 
 **You can install it at the end of the year.** Agent Wrapped reads logs your coding agents already saved on this machine. It runs offline, without an API key, account or LLM.
 
@@ -99,7 +99,7 @@ Each path can point to a directory or a single JSONL file. **Providing either pa
 
 ## Save and share
 
-Swipe, use the arrow keys or select a chapter. Choose **Save card** for a 1080 × 1350 PNG. For a LinkedIn carousel, choose **Print / Save PDF**, select your browser's PDF destination and check that the preview shows six pages.
+Swipe, use the arrow keys or select a chapter. Choose **Save card** for a 1080 × 1350 PNG. For a LinkedIn carousel, choose **Print / Save PDF**, select your browser's PDF destination and check that the preview shows one page per card.
 
 For a terminal summary or a saved report, use one of these commands:
 
@@ -129,15 +129,21 @@ The CLI does not fetch prices or calculate a bill. By default, the cards show ou
 ./agent-wrapped -year 2026 -cost-usd 4827 -savings-usd 1240
 ```
 
+### Model podium
+
+The podium ranks up to three recognized model IDs by recorded tokens, including cache reads and writes. Ties use alphabetical order. Claude Code reports the message model. Codex uses the token event model when available, otherwise the current turn context. The podium uses dated session logs only. It never adds cumulative statistics from Claude's cache.
+
+Unknown or private deployment names stay off the card. Their tokens still count towards your overall usage. JSON exposes `Models` and `UnattributedTokens`. When no models are recognized, the report skips this card.
+
 ### Recorded tool calls
 
-Card 4, text and JSON count Claude Code assistant `tool_use` blocks and Codex `response_item` entries of type `function_call` or `custom_tool_call`. The scanner checks their UTC timestamps independently of token events. Results are excluded. Repeated call IDs within each agent count once. Missing IDs can lead to overcounting.
+The agent records card, text and JSON count Claude Code assistant `tool_use` blocks and Codex `response_item` entries of type `function_call` or `custom_tool_call`. The scanner checks their UTC timestamps independently of token events. Results are excluded. Repeated call IDs within each agent count once. Missing IDs can lead to overcounting.
 
 These are requests, including ones that may fail or be denied. Zero means no supported calls were observed. Arguments and commands are excluded from reports. You still need at least one usage event to generate a report.
 
 ### Most-used tool
 
-Card 4 shows the most frequently requested named tool and its call count, for example **Bash × 134**. The terminal summary and JSON (`MostUsedTool`, `MostUsedToolCount`) include the same result.
+The agent records card shows the most frequently requested named tool and its call count, for example **Bash × 134**. The terminal summary and JSON (`MostUsedTool`, `MostUsedToolCount`) include the same result.
 
 The scanner counts exact, case-sensitive names across both agents after deduplication. Different names such as `Bash` and `exec_command` compete separately. Ties go to the alphabetically first name in Go string order. Unnamed calls contribute only to the overall total. If no names are available, the card shows Unavailable and JSON returns an empty name and zero count.
 
@@ -145,7 +151,7 @@ Only recognized built-in names appear in reports. MCP and unrecognized tools com
 
 ### Developer personality
 
-Card 5 shows the strongest matching pattern, a measured reason and up to two other qualifying traits. Use `-format json` for `Name`, `Why`, `Traits` and `ToolCalls`. Scores rise linearly from each threshold to its strong signal, then cap out. Ties follow table order. These are playful local heuristics, not population rankings.
+The developer type card shows the strongest matching pattern, a measured reason and up to two other qualifying traits. Use `-format json` for `Name`, `Why`, `Traits` and `ToolCalls`. Scores rise linearly from each threshold to its strong signal, then cap out. Ties follow table order. These are playful local heuristics, not population rankings.
 
 | Personality | Pattern | Threshold → strong signal |
 | --- | --- | --- |

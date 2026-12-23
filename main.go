@@ -129,6 +129,12 @@ func run() error {
 				fmt.Printf("%s  %s\n", a, number(n))
 			}
 		}
+		for i, m := range r.Podium() {
+			fmt.Printf("#%d %s · %s tokens\n", i+1, m.Name, number(m.Tokens))
+		}
+		if r.UnattributedTokens > 0 {
+			fmt.Printf("Unattributed to a model: %s tokens\n", number(r.UnattributedTokens))
+		}
 		for i, b := range r.Bars() {
 			fmt.Printf("%s %-28s %s\n", b.Label, strings.Repeat("█", (b.H+4)/5), number(r.Months[i]))
 		}

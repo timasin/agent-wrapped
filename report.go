@@ -57,6 +57,7 @@ func sample(year int) analytics.Report {
 	r.Input -= r.CacheReads + r.CacheWrites + r.Output
 	r.Agents["Claude Code"] = total * 7 / 10
 	r.Agents["Codex"] = total * 3 / 10
+	r.Models = map[string]int64{"claude-opus-4-6": 610000000, "gpt-5.3-codex": 380000000, "claude-sonnet-4-6": 134000000, "gpt-5-mini": 116000000}
 	return r
 }
 
@@ -70,7 +71,8 @@ func show(r Report, open, demo bool, cost, savings int) error {
 		Persona
 		Demo          bool
 		Cost, Savings int
-	}{r, persona, demo, cost, savings})
+		Podium        []analytics.ModelTotal
+	}{r, persona, demo, cost, savings, r.Podium()})
 	if err != nil {
 		return err
 	}

@@ -1,6 +1,6 @@
 {
   "name": "@agent-wrapped/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "bin": {
     "agent-wrapped": "cli.cjs"
@@ -12,7 +12,7 @@
     "cli.cjs",
     "builds.json"
   ],
-  "description": "Your year in Claude Code and Codex, wrapped in six shareable cards. Runs locally.",
+  "description": "Your year in Claude Code and Codex, wrapped in up to seven shareable cards. Runs locally.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/timasin/agent-wrapped.git"

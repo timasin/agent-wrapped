@@ -64,6 +64,78 @@ function cat(x, y, u, col) {
   box(x - 3 * u, y + 17 * u, 20 * u, u, K);
   t(">_", y + 15 * u, u * 4, x + 4.5 * u, K, true);
 }
+function drawPodium() {
+  const ranks = r.Podium;
+  const colors = ["#5220fa", "#e32d8d", "#21191a"];
+  const centers = [[270], [355, 185], [270, 112, 428]][ranks.length - 1];
+  const width = ranks.length === 1 ? 244 : 148;
+  const compact = new Intl.NumberFormat("en-US", {
+    notation: "compact", maximumFractionDigits: 1
+  });
+  function centered(text, x, y, size, color, maxWidth) {
+    g.save();
+    g.textAlign = "center";
+    g.font = "bold " + size + "px Arial";
+    g.letterSpacing = -size * 0.035 + "px";
+    g.fillStyle = color;
+    g.fillText(text, x, y, maxWidth);
+    alt.push(text);
+    g.restore();
+  }
+  function badge(x, y, model) {
+    g.save();
+    g.translate(x, y);
+    g.shadowColor = "#30243b30";
+    g.shadowBlur = 20;
+    g.shadowOffsetY = 7;
+    g.fillStyle = "#fffefa";
+    g.beginPath();
+    g.roundRect(-31, -31, 62, 62, 15);
+    g.fill();
+    g.shadowColor = "transparent";
+    const claude = model.startsWith("claude");
+    const deepseek = model.startsWith("deepseek");
+    g.strokeStyle = claude ? "#e27649" : deepseek ? "#346af4" : K;
+    g.lineWidth = claude ? 4 : 3;
+    g.lineCap = "round";
+    const petals = claude ? 12 : 6;
+    for (let k = 0; k < petals; k++) {
+      g.rotate((2 * Math.PI) / petals);
+      g.beginPath();
+      if (claude) {
+        g.moveTo(0, 0);
+        g.lineTo(k % 2 ? 18 : 21, 0);
+      } else {
+        g.ellipse(9, 0, 12, 7, Math.PI / 5, 0, 2 * Math.PI);
+      }
+      g.stroke();
+    }
+    g.restore();
+  }
+  t("WHO DID THE THINKING", 113, 17, 38, K, true);
+  t("The model podium", 179, 56);
+  ranks.forEach(({ Name, Tokens }, rank) => {
+    const x = centers[rank], y = 337 + rank * 60;
+    badge(x, y - 100, Name);
+    const family = name => name.replace(/-20[0-9]{6}$/, "");
+    const unique = ranks.filter(m => family(m.Name) === family(Name)).length === 1;
+    const label = (unique ? family(Name) : Name).replace(/^claude-(sonnet|haiku|opus)-(\d+)-(\d+)/, "Claude $1 $2.$3")
+      .replace(/\b(sonnet|haiku|opus)\b/, word => word[0].toUpperCase()+word.slice(1))
+      .replace(/^gpt-/, "GPT-");
+    centered(label, x, y - 43, 17, K, 149);
+    centered(compact.format(Tokens) + " tokens", x, y - 16, 16, K, 144);
+    g.beginPath();
+    g.roundRect(x - width / 2, y, width, 547 - y, [14, 14, 0, 0]);
+    g.fillStyle = colors[rank];
+    g.fill();
+    centered(String(rank + 1), x, y + 71, 62, "#fff", width);
+  });
+  const note = r.UnattributedTokens
+    ? compact.format(r.UnattributedTokens) + " tokens without a recognized model excluded"
+    : "Ranked by total tokens, including cache reads and writes";
+  centered(note, 270, 583, 17, K, 464);
+}
+
 const names = [
   "Year in code",
   "Token count",
@@ -72,6 +144,7 @@ const names = [
   "Developer type",
   r.Year + 1 + (r.Savings ? " savings" : " resolution"),
 ];
+if (r.Podium?.length) names.splice(2, 0, "Model podium");
 names.forEach((n, j) => {
   let b = document.createElement("button");
   b.innerHTML = "0" + (j + 1) + " <span>　" + n + "</span>";
@@ -80,21 +153,22 @@ names.forEach((n, j) => {
   $("nav").append(b);
 });
 function draw(j) {
-  i = (j + 6) % 6;
+  i = (j + names.length) % names.length;
+  const card = r.Podium?.length && i >= 2 ? (i === 2 ? "podium" : i - 1) : i;
   alt = [];
   document
     .querySelectorAll("nav button")
     .forEach((b, k) => b.setAttribute("aria-current", k == i));
   g.setTransform(2, 0, 0, 2, 0, 0);
-  let bg = [L, W, K, P, V, L][i],
-    ink = i == 2 ? W : K;
+  let bg = card === "podium" ? "#d7ed70" : [L, W, K, P, V, L][card],
+    ink = card == 2 ? W : K;
   box(0, 0, 540, 675, bg);
   t(">_ AGENT WRAPPED" + (r.Demo ? "  /  DEMO" : "  /  UTC"), 48, 17, 38, ink, true);
   t(String(r.Year), 48, 17, 459, ink, true);
   for (let y of [68, 608]) box(38, y, 464, 2, ink);
   t("npx @agent-wrapped/cli",
     644, 22, 38, ink, true);
-  t("0" + (i + 1) + " / 06", 644, 15, 438, ink, true);
+  t("0" + (i + 1) + " / 0" + names.length, 644, 15, 438, ink, true);
   function row(y, a, b) {
     box(38, y - 34, 464, 1, K);
     t(a, y, 19);
@@ -103,7 +177,10 @@ function draw(j) {
     g.letterSpacing = "-1.265px";
     t(b, y, z, Math.max(270, 500 - g.measureText(b).width));
   }
-  switch (i) {
+  switch (card) {
+    case "podium":
+      drawPodium();
+      break;
     case 0:
       t("My year in", 150, 74);
       t("AI coding", 230, 89);

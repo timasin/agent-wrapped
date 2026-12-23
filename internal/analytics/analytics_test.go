@@ -110,3 +110,28 @@ func TestMostUsedTool(t *testing.T) {
 	scan("Codex", custom)
 	check("MCP tool", 3, 9)
 }
+
+func TestModelPodium(t *testing.T) {
+	tr := New(2026)
+	line := `{"type":"assistant","timestamp":"2026-03-04T00:00:00Z","message":{"id":"m","model":"claude-sonnet-4-5-20250929","usage":{"input_tokens":10,"cache_read_input_tokens":30,"cache_creation_input_tokens":4,"output_tokens":6}}}` + "\n"
+	if err := tr.scan(strings.NewReader(line+line), "Claude Code", "x"); err != nil {
+		t.Fatal(err)
+	}
+	context := `{"type":"turn_context","payload":{"model":"gpt-5.3-codex"}}` + "\n"
+	usage := `{"timestamp":"2026-04-04T00:00:00Z","type":"event_msg","payload":{"type":"token_count","info":{"last_token_usage":{"input_tokens":48,"cached_input_tokens":30,"output_tokens":2}}}}` + "\n"
+	log := context + usage + strings.Replace(context, "gpt-5.3-codex", "private-project", 1) + usage + strings.Replace(usage, `"info":{`, `"info":{"model":"gpt-5-mini",`, 1)
+	if err := tr.scan(strings.NewReader(log), "Codex", "x"); err != nil {
+		t.Fatal(err)
+	}
+	if err := tr.scan(strings.NewReader(usage), "Codex", "y"); err != nil {
+		t.Fatal(err)
+	}
+	p := tr.Podium()
+	if len(p) != 3 || p[0].Name != "claude-sonnet-4-5-20250929" || p[1].Name != "gpt-5-mini" || p[2].Name != "gpt-5.3-codex" || p[0].Tokens != 50 || tr.UnattributedTokens != 100 || tr.Tokens() != 250 {
+		t.Fatal(p, tr.Report)
+	}
+	tr.Models["gpt-5"] = 80
+	if p = tr.Podium(); len(p) != 3 || p[0].Name != "gpt-5" {
+		t.Fatal(p)
+	}
+}
