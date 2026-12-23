@@ -91,3 +91,9 @@ func TestTokenLabel(t *testing.T) {
 		}
 	}
 }
+
+func TestCoverageNote(t *testing.T) {
+	if !strings.Contains(coverageNote(false), "saved on this device") || !strings.Contains(coverageNote(true), "simulated") {
+		t.Fatal("missing report coverage note")
+	}
+}

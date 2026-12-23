@@ -127,3 +127,13 @@ canvas {
     break-after: auto;
   }
 }
+.movie {display:flex; gap:6px; margin-top:8px}
+.movie button {flex:1; padding:12px 4px}
+#video {background:#b8a2ff; color:#141322}
+button:disabled {opacity:.5; cursor:default}
+#status {font-size:13px; color:#c2ff59; line-height:1.4}
+#status:not(:empty) {margin-top:7px}
+@media (max-width:740px) {
+  main canvas {width:min(94vw,54svh)}
+  nav button {padding:8px 0}
+}

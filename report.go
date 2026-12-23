@@ -83,6 +83,13 @@ func tokenLabel(n int64) string {
 	return number(n)
 }
 
+func coverageNote(demo bool) string {
+	if demo {
+		return "Demo only. All activity shown is simulated."
+	}
+	return "Based only on activity your coding agents saved on this device."
+}
+
 func show(r Report, open, demo bool, cost, savings int) error {
 	if demo {
 		cost, savings = 4827, 1240
@@ -91,11 +98,12 @@ func show(r Report, open, demo bool, cost, savings int) error {
 	data, err := json.Marshal(struct {
 		Report
 		Persona
+		Coverage                                               string
 		Demo                                                   bool
 		Cost, Savings                                          int
 		Podium                                                 []analytics.ModelTotal
 		TotalLabel, OutputLabel, MaxSessionLabel, AverageLabel string
-	}{r, persona, demo, cost, savings, r.Podium(), tokenLabel(r.Tokens()), tokenLabel(r.Output), tokenLabel(r.MaxSessionTokens), tokenLabel(int64(float64(r.Tokens())/float64(max(1, r.Sessions)) + 0.5))})
+	}{r, persona, coverageNote(demo), demo, cost, savings, r.Podium(), tokenLabel(r.Tokens()), tokenLabel(r.Output), tokenLabel(r.MaxSessionTokens), tokenLabel(int64(float64(r.Tokens())/float64(max(1, r.Sessions)) + 0.5))})
 	if err != nil {
 		return err
 	}
@@ -104,7 +112,7 @@ func show(r Report, open, demo bool, cost, savings int) error {
 		return err
 	}
 	html := string(page)
-	for _, file := range []string{"styles.css", "app.js"} {
+	for _, file := range []string{"styles.css", "app.js", "video.js"} {
 		b, err := assets.ReadFile("web/" + file)
 		if err != nil {
 			return err

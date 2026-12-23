@@ -31,7 +31,8 @@ const card = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" 
 {{range .Bars}}<rect x="{{.X}}" y="{{.Y}}" width="72" height="{{.H}}" rx="5" fill="#bafa56"/>
 <text x="{{.X}}" y="467" font-size="21">{{.Label}}</text>{{end}}
 <text x="64" y="555" font-size="31">{{.Sessions}} sessions   ·   {{.ActiveDays}} active days   ·   Peak {{.PeakDay}}</text>
-<text x="64" y="603" font-size="24" fill="#bafa56">npx @agent-wrapped/cli</text>
+<text x="64" y="591" font-size="24" fill="#bafa56">npx @agent-wrapped/cli</text>
+<text x="64" y="618" font-size="19">{{.Coverage}}</text>
 </g></svg>`
 
 type bar struct {
@@ -120,8 +121,12 @@ func run() error {
 			TotalTokens int64
 		}{r, profile(r), r.Tokens()})
 	case "svg":
-		return template.Must(template.New("card").Funcs(template.FuncMap{"num": tokenLabel}).Parse(card)).Execute(os.Stdout, r)
+		return template.Must(template.New("card").Funcs(template.FuncMap{"num": tokenLabel}).Parse(card)).Execute(os.Stdout, struct {
+			Report
+			Coverage string
+		}{r, coverageNote(*demo)})
 	case "text":
+		fmt.Println(coverageNote(*demo))
 		if r.HistoryDays > 0 {
 			fmt.Printf("%d recorded days (%d with tokens, %d history only)\n", r.ActiveDays+r.HistoryDays, r.ActiveDays, r.HistoryDays)
 		}

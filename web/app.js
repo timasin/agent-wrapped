@@ -64,7 +64,7 @@ function cat(x, y, u, col) {
   box(x - 3 * u, y + 17 * u, 20 * u, u, K);
   t(">_", y + 15 * u, u * 4, x + 4.5 * u, K, true);
 }
-function drawActivity() {
+function drawActivity(progress) {
   const high = Math.max(1, ...r.Daily);
   const history = "#ffae6c";
   const low = "#a493ff";
@@ -80,7 +80,7 @@ function drawActivity() {
     const v = r.Daily[n];
     const color = v > 0 ? (v >= high * 0.55 ? L : v >= high * 0.12 ? mid : low)
       : r.HistoryOnly[n] ? history : "#302f40";
-    box(x, 346 + (n % 7) * 12, 7.4, 10, color);
+    box(x, 346 + (n % 7) * 12, 7.4, 10, n < progress * 366 ? color : "#302f40");
   }
   const key = (x, color, label) => {
     box(x, 449, 12, 12, color);
@@ -93,7 +93,7 @@ function drawActivity() {
   alt.push(r.ActiveDays + " days with tokens, " + r.HistoryDays + " history-only days");
 }
 
-function drawPodium() {
+function drawPodium(progress) {
   const ranks = r.Podium;
   const colors = ["#5220fa", "#e32d8d", "#21191a"];
   const centers = [[270], [355, 185], [270, 112, 428]][ranks.length - 1];
@@ -144,6 +144,13 @@ function drawPodium() {
   t("WHO DID THE THINKING", 113, 17, 38, K, true);
   t("The model podium", 179, 56);
   ranks.forEach(({ Name, Tokens }, rank) => {
+    const rise = ease(progress * 2 - (ranks.length - rank - 1) * 0.45);
+    if (!rise) return;
+    g.save();
+    g.beginPath();
+    g.rect(0, 180, 540, 367);
+    g.clip();
+    g.translate(0, (1 - rise) * 370);
     const x = centers[rank], y = 337 + rank * 60;
     badge(x, y - 100, Name);
     const family = name => name.replace(/-20[0-9]{6}$/, "");
@@ -158,6 +165,7 @@ function drawPodium() {
     g.fillStyle = colors[rank];
     g.fill();
     centered(String(rank + 1), x, y + 71, 62, "#fff", width);
+    g.restore();
   });
   const note = r.UnattributedTokens
     ? compact.format(r.UnattributedTokens) + " tokens without a recognized model excluded"
@@ -181,7 +189,14 @@ names.forEach((n, j) => {
   b.onclick = () => draw(j);
   $("nav").append(b);
 });
-function draw(j) {
+function ease(x) {
+  return 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
+}
+function draw(j, phase = null) {
+  const progress = phase === null ? 1 : Math.min(1, phase * 1.65);
+  const rise = ease(progress);
+  const lift = phase === null ? 0 : 75 * (1-rise) + 6 * Math.sin(phase*10);
+
   i = (j + names.length) % names.length;
   const card = r.Podium?.length && i >= 2 ? (i === 2 ? "podium" : i - 1) : i;
   alt = [];
@@ -196,8 +211,9 @@ function draw(j) {
   t(String(r.Year), 48, 17, 459, ink, true);
   for (let y of [68, 608]) box(38, y, 464, 2, ink);
   t("npx @agent-wrapped/cli",
-    644, 22, 38, ink, true);
-  t("0" + (i + 1) + " / 0" + names.length, 644, 15, 438, ink, true);
+    636, 21, 38, ink, true);
+  t("0" + (i + 1) + " / 0" + names.length, 636, 15, 438, ink, true);
+  t(r.Coverage, 660, 16, 38, ink);
   function row(y, a, b) {
     box(38, y - 34, 464, 1, K);
     t(a, y, 19);
@@ -206,9 +222,14 @@ function draw(j) {
     g.letterSpacing = "-1.265px";
     t(b, y, z, Math.max(270, 500 - g.measureText(b).width));
   }
+  g.save();
+  g.beginPath();
+  g.rect(0, 70, 540, 537);
+  g.clip();
+  if (phase !== null) g.translate(0, 38 * (1 - ease(phase * 5)));
   switch (card) {
     case "podium":
-      drawPodium();
+      drawPodium(progress);
       break;
     case 0:
       t("My year in", 150, 74);
@@ -222,7 +243,7 @@ function draw(j) {
         [407, 469, 2],
       ])
         star(x, y, r, K);
-      cat(180, 265, 12, W);
+      cat(180, 265+lift, 12, W);
       t(
         fmt(r.Sessions) +
           (r.Sessions === 1 ? " session later…" : " sessions later…"),
@@ -235,7 +256,7 @@ function draw(j) {
       t(total >= 1e9 ? "Finally, I’m in the" : "My agents had", 137, 49);
       t(total >= 1e9 ? "billionaire club." : "a lot to say.", 194, 52);
       box(38, 233, 464, 200, K);
-      t(r.TotalLabel, 334, 71, 55, L);
+      t(progress === 1 ? r.TotalLabel : counter.format(total * rise), 334, 71, 55, L);
       t("TOKENS CONSUMED", 392, 19, 59, W, true);
       for (let x = 38; x < 500; x += 16) box(x, 432, 8, 7, K);
       t(r.Cost ? "$" + fmt(r.Cost) : r.OutputLabel, 533, 80);
@@ -262,16 +283,16 @@ function draw(j) {
         38,
         V,
       );
-      drawActivity();
+      drawActivity(progress);
       t(month, 543, 56, 38, L);
       t("Busiest month by token volume", 579, 23, 38, W);
       break;
     case 3:
       const count = r.MaxEvents;
       t(r.Demo ? "“One more try.”" : "One session.", 149, 66);
-      t(fmt(count), 337, Math.min(218, 438 / fmt(count).length), 27);
+      t(fmt(Math.round(count * rise)), 337, Math.min(218, 438 / fmt(count).length), 27);
       const blocks = Math.min(count, 48);
-      for (let n = 0; n < blocks; n++)
+      for (let n = 0; n < Math.floor(blocks * rise); n++)
         box(
           303 + (n % 8) * 25,
           195 + Math.floor(n / 8) * 25,
@@ -331,7 +352,7 @@ function draw(j) {
       t("MY DEVELOPER TYPE", 112, 17, 38, K, true);
       t(a, 181, 65);
       t(b, 251, Math.min(72, 500 / b.length));
-      cat(344, 202, 9, L);
+      cat(344, 202+lift, 9, L);
       star(472, 175, 3, K);
 
       g.font = "bold 24px Arial";
@@ -381,11 +402,13 @@ function draw(j) {
       }
       break;
   }
+  g.restore();
   c.ariaLabel = alt.join(". ");
 }
 $("#prev").onclick = () => draw(i - 1);
 $("#next").onclick = () => draw(i + 1);
 onkeydown = (e) => {
+  if (playing) return;
   if (e.key == "ArrowLeft") draw(i - 1);
   if (e.key == "ArrowRight") draw(i + 1);
 };
@@ -394,6 +417,7 @@ c.onpointerdown = (e) => {
   c.setPointerCapture(e.pointerId);
 };
 c.onpointerup = (e) => {
+  if (playing) return;
   let dx = start - e.clientX;
   if (Math.abs(dx) > 35) draw(i + Math.sign(dx));
 };
@@ -408,6 +432,7 @@ draw(0);
 // Print one portrait page per card, then restore the selected chapter.
 $("#print").onclick = () => window.print();
 window.onbeforeprint = () => {
+  if (playing) stopMovie(true);
   const selected = i;
   const pages = $("#pages");
   pages.replaceChildren();

@@ -101,6 +101,10 @@ Each path can point to a directory or a single JSONL file. **Providing either pa
 
 Swipe, use the arrow keys or select a chapter. Choose **Save card** for a 1080 × 1350 PNG. For a LinkedIn carousel, choose **Print / Save PDF**, select your browser's PDF destination and check that the preview shows one page per card.
 
+Choose **Play 15s recap** for an animated preview. **Save video** records the 1080 × 1350 canvas locally in real time. Keep the tab visible for 15 seconds. The browser saves a silent H.264 MP4 when supported, otherwise WebM. Recording requires browser support for canvas capture and MediaRecorder. No camera, microphone, or screen recording permission is needed.
+
+Cards and videos include the local-history disclaimer. The demo uses a separate simulated-data label.
+
 For a terminal summary or a saved report, use one of these commands:
 
 ```sh
