@@ -1,62 +1,115 @@
 # Agent Wrapped
 
-Generate a year-end recap of your Claude Code and Codex activity from local JSONL logs. See your busiest day, monthly activity, active days, sessions and token breakdown by agent and cache use.
+Turn your Claude Code and Codex session history into six shareable cards. See how many tokens you used, when you coded most and which developer personality fits your habits.
 
-## Run from the repository
+**You can install it at the end of the year.** Agent Wrapped reads logs your coding agents already saved on this machine. It runs offline, without an API key, account or LLM.
 
-Build with Go 1.23 or later. The compiled CLI runs without Go or third-party packages.
+## Quick start
+
+Build from source with Git and Go 1.23 or later. These commands use a macOS or Linux shell.
 
 ```sh
+git clone https://github.com/timasin/agent-wrapped.git
+cd agent-wrapped
 go build -o agent-wrapped .
-./agent-wrapped -demo
 ./agent-wrapped
-./agent-wrapped wrapped -year 2026 -format html > wrapped.html
-./agent-wrapped -format text
-./agent-wrapped -year 2026 -format svg > wrapped.svg
-./agent-wrapped -year 2026 -format json > wrapped.json
 ```
 
-The default command opens an interactive report in your browser. Use the arrow keys or chapter buttons, then download any card as a 1080 × 1350 PNG. The six portrait cards support swiping and Print / Save PDF for a LinkedIn carousel. The demo uses synthetic data and skips discovery. For a headless machine, use -format html to save a portable report.
+The last command opens your recap in your default browser. The compiled executable runs without Go or third-party packages. On Windows, build with `go build -o agent-wrapped.exe .` and run `.\agent-wrapped.exe`.
 
-The HTML, CSS and JavaScript are embedded in the binary. No server, API key, telemetry or external assets are required. The default command prints the temporary HTML path. The file remains available after exit until removed or cleaned up by the OS. It contains aggregate statistics for all chapters. Share a PNG to disclose only one card.
+**Preview without reading your files** with `./agent-wrapped -demo`. The demo uses fictional data. Its loop counts, favourite tools, model names and session costs are illustrative.
 
-## Persona rules
+## How much of my year does it cover?
 
-The first match wins. Explorer means fewer than 10 usage events. Night Owl means at least half the events occurred from 22:00 to 05:59 UTC. Steady Builder requires 150 active days. Multitasker means at least three sessions per active day on average. Other profiles receive Focused Builder. These are playful labels based on usage patterns.
-
-## Static exports
-
-Open wrapped.svg in a browser to view the share card. It includes the year, total tokens, monthly chart, session count, active days and busiest date. Reports exclude prompts, responses, paths and identifiers. The CLI makes no network requests.
-
-By default the CLI scans ~/.claude/projects and ~/.codex/sessions recursively for the current UTC year. CODEX_HOME overrides ~/.codex. Supply either or both paths to restrict the scan to specific files or directories.
+By default, the CLI selects the **current calendar year in UTC**, from January 1 through the latest available activity in that year. To revisit a specific year, run:
 
 ```sh
-./agent-wrapped -claude ~/.claude/projects
-./agent-wrapped -codex /path/to/rollout.jsonl
+./agent-wrapped -year 2026
 ```
 
-## How to read the numbers
+Each event is assigned to a year by its UTC timestamp. A session crossing New Year's Eve can appear in both years, with only the relevant events counted in each report.
 
-- Sessions and active days count only events with recorded usage. Peak day is the earliest UTC date with the most tokens. JSON Months runs January through December.
-- Claude Code counts the first assistant usage record per message ID. Input, cache reads, cache writes and output are added separately.
-- Codex uses last_token_usage, deduplicating repeated cumulative totals within each session. Cached input is a subset of input. Reasoning tokens are already part of output.
-- Missing IDs or cumulative totals can prevent deduplication. Missing logs and unsupported formats can undercount activity. Totals describe recorded usage and do not estimate billing.
-- Malformed records produce a warning on stderr. No matching usage produces a nonzero exit code.
+**The recap is only as complete as your local logs.** If you changed laptops in October and only have logs from October onward, the recap covers those months. It cannot recover deleted logs or fetch history from your provider. A blank day in the heatmap can mean no activity or missing records. The CLI cannot tell which.
 
-Run tests with `go test ./...` and static checks with `go vet ./...`. Tests use synthetic data.
+## How it works
 
-Licensed under Apache 2.0.
+1. **Find logs.** The CLI searches the directories below, including subdirectories, for regular files ending in `.jsonl`. You only need one supported agent.
+2. **Read usage records.** It reads each file line by line and checks timestamps and token counts. It filters by event date, so even a single year report may read files from several years.
+3. **Remove duplicates where possible.** Claude Code records are matched by assistant message ID. Codex records are matched by session and cumulative token total. Missing identifiers or totals can cause duplicates.
+4. **Build the recap.** The CLI groups usage by agent, session, date and hour. Local rules select the personality and captions. The browser draws each card from the summary.
 
-## Personal reports
+| Agent | Default location |
+| --- | --- |
+| Claude Code | `~/.claude/projects/` |
+| Codex | `~/.codex/sessions/` or `$CODEX_HOME/sessions/` when `CODEX_HOME` is set |
 
-Daily heatmap cells show token volume in consecutive seven-day columns starting January 1 UTC. The busiest hour uses event count. Session duration is the span between first and last observed usage within the selected year, including idle time. A single event has zero span.
+### Choose which logs to include
 
-Real reports show usage events, tokens, active days and the leading agent by token volume. Loop iterations, favourite tools, model names and session costs in the demo are illustrative. No prompts or tool arguments are included in the report.
+Each path can point to a directory or a single JSONL file. **Providing either path disables automatic discovery for both agents.** Supply both flags to include both sources.
 
-To add your own annual API-equivalent and potential savings estimates in whole US dollars, use:
+```sh
+# Claude Code only
+./agent-wrapped -claude "$HOME/.claude/projects"
+
+# One Codex session file
+./agent-wrapped -codex /path/to/rollout.jsonl
+
+# Both agents from an archive
+./agent-wrapped -year 2025 -claude /archive/claude -codex /archive/codex
+```
+
+## Save and share
+
+Swipe, use the arrow keys or select a chapter. Choose **Save card** for a 1080 × 1350 PNG. For a LinkedIn carousel, choose **Print / Save PDF**, select your browser's PDF destination and check that the preview shows six pages.
+
+For a terminal summary or a saved report, use one of these commands:
+
+```sh
+./agent-wrapped -format text
+./agent-wrapped -format html > wrapped.html
+./agent-wrapped -format svg > wrapped.svg
+./agent-wrapped -format json > wrapped.json
+```
+
+The HTML file contains the full interactive recap. The SVG is a single overview with a monthly chart. JSON includes aggregate daily and hourly data.
+
+**Privacy:** The CLI makes no network requests and sends no telemetry. Reports exclude prompts, responses, tool arguments, session IDs and source paths. Browser mode prints the location of a temporary HTML file that may remain on disk after exit. Delete it when finished if you want to remove the recap. Share a single PNG to reveal only that card.
+
+## Understanding your results
+
+- **Usage events** are accepted records with token usage. One event does not necessarily equal one prompt, tool call or agent loop.
+- **Sessions and active days** require at least one usage event. Session duration spans the first and last observed events in the selected year and includes idle time. A single event gives a duration of zero.
+- **Activity** uses event count for the busiest hour and token volume for the top agent, busiest month and peak day. Tied peak days use the earliest date. Heatmap columns cover consecutive seven-day blocks starting January 1. JSON months run from January through December.
+- **Claude Code tokens** include input, cache reads, cache writes and output. **Codex tokens** use `last_token_usage`. Cached input is already part of input, and reasoning tokens are included in output.
+
+### Cost and savings
+
+The CLI does not fetch prices or calculate a bill. By default, the cards show output tokens and average tokens per session. To display your own estimates, enter whole US dollars. Savings cannot exceed cost.
 
 ```sh
 ./agent-wrapped -year 2026 -cost-usd 4827 -savings-usd 1240
 ```
 
-The CLI does not fetch prices or infer a bill. Without estimates the cards show output tokens and average tokens per session. All artwork, captions and personality rules run locally without an LLM.
+### Developer personality
+
+The first matching rule wins. The labels describe usage patterns, not productivity.
+
+| Personality | Rule |
+| --- | --- |
+| Explorer | Fewer than 10 usage events |
+| Night Owl | At least half of events between 22:00 and 05:59 UTC |
+| Steady Builder | At least 150 active days |
+| Multitasker | At least three sessions per active day on average |
+| Focused Builder | All other cases |
+
+## Troubleshooting
+
+- **No usage found:** Check the year and log locations. Try a single known file with `-claude` or `-codex`. The CLI exits with a nonzero status if no matching usage is found.
+- **Totals look low:** Check for missing archives, custom paths and warnings about malformed records. Unsupported event formats may be ignored. Run `./agent-wrapped -format text` to see which agents contributed tokens.
+- **Browser did not open:** Open the printed HTML path manually or use `-format html` to save a portable copy.
+
+## Development
+
+Run `go test ./...` and `go vet ./...`. Tests use synthetic data.
+
+[Apache 2.0 license](LICENSE)
