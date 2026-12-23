@@ -137,7 +137,7 @@ The HTML file contains the full interactive recap. The SVG is a single overview 
 ## Understanding your results
 
 - **Usage events** are accepted records with token usage. One event does not necessarily equal one prompt, tool call or agent loop.
-- **Sessions and token-backed active days** require at least one usage event. Session duration spans the first and last observed events in the selected year and includes idle time. A single event gives a duration of zero.
+- **Sessions and token-backed active days** require at least one usage event. Session duration spans the first and last observed events in the selected year and includes idle time. A single event gives a duration of zero. For Marathon Coder and Deep Diver, a gap over 30 minutes between usage events starts a new run. Only the longest run per session counts. This estimates sustained activity from timestamps.
 - **Activity** uses event count for the busiest hour and token volume for the top agent, busiest month and peak day. Tied peak days use the earliest date. Orange cells mark history-only days. Purple, teal and lime show increasing daily token volume relative to the busiest day. Even one token lights up a cell. In JSON, `ActiveDays` counts days with tokens and `HistoryDays` counts additional dates in `HistoryOnly`. Overlaps count once. Historical dates do not change token totals, session counts, model rankings or personality rules. Heatmap columns cover consecutive seven-day blocks starting January 1. JSON months run from January through December.
 - **Claude Code tokens** include input, cache reads, cache writes and output. **Codex tokens** use `last_token_usage`. Cached input is already part of input, and reasoning tokens are included in output.
 
@@ -186,9 +186,9 @@ The developer type card shows the strongest matching pattern, a measured reason 
 | Context Hoarder | New input tokens (uncached input + cache writes) per output token | 30 → 120 |
 | Output Factory | Output share of total tokens | 40% → 85% |
 | Tab Collector | Sessions per active day over at least 3 active days | 5 → 12 |
-| Deep Diver | Sessions spanning at least an hour, averaging up to 2 sessions per active day over at least 3 days | 50% → 95% |
+| Deep Diver | Sessions with a run of at least an hour, averaging up to 2 sessions per active day over at least 3 days | 50% → 95% |
 | Token Billionaire | Recorded tokens | 1 billion → 3 billion |
-| Marathon Coder | Sessions spanning at least 6 hours | 2 → 8 |
+| Marathon Coder | Share of sessions with a run of at least 6 hours (minimum 2 qualifying sessions) | 10% → 50% |
 | Consistency Machine | Active days | 250 → 365 |
 | Serial Starter | Sessions under 15 minutes with at least two events, out of 500+ sessions | 50% → 100% |
 | Terminal Pilot | Bash, shell, shell_command or exec_command | 50% → 90% |

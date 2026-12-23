@@ -103,7 +103,9 @@ func profile(r Report) Persona {
 		}
 	}
 	add("Token Billionaire", tokenLabel(r.Tokens())+" tokens", total, 1e9, 3e9)
-	add("Marathon Coder", fmt.Sprintf("%d sessions spanning 6h+", r.LongSessions), float64(r.LongSessions), 2, 8)
+	if r.LongSessions >= 2 {
+		add("Marathon Coder", fmt.Sprintf("%d of %d sessions had a 6h+ run", r.LongSessions, r.Sessions), float64(r.LongSessions)/sessions, .1, .5)
+	}
 	add("Consistency Machine", fmt.Sprintf("%d active days", r.ActiveDays), float64(r.ActiveDays), 250, 365)
 	if r.Sessions >= 500 {
 		percent("Serial Starter", "of sessions under 15 min", float64(r.ShortSessions)/sessions, .5, 1)

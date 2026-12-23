@@ -1,6 +1,7 @@
 package analytics
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -73,7 +74,7 @@ func TestSessionDurationBuckets(t *testing.T) {
 	if err := tr.scan(strings.NewReader(line+line+strings.Replace(line, "00:00:00", "07:00:00", 1)), "Claude Code", "x"); err != nil {
 		t.Fatal(err)
 	}
-	if tr.ShortSessions != 0 || tr.LongSessions != 1 || tr.DeepSessions != 1 || tr.WeekendEvents != 3 {
+	if tr.ShortSessions != 0 || tr.LongSessions != 0 || tr.DeepSessions != 0 || tr.LongestMinutes != 420 || tr.WeekendEvents != 3 {
 		t.Fatal(tr.Report)
 	}
 }
@@ -133,5 +134,28 @@ func TestModelPodium(t *testing.T) {
 	tr.Models["gpt-5"] = 80
 	if p = tr.Podium(); len(p) != 3 || p[0].Name != "gpt-5" {
 		t.Fatal(p)
+	}
+}
+
+func TestSustainedRun(t *testing.T) {
+	tr := utcTracker(2026)
+	add := func(i int) {
+		line := fmt.Sprintf(`{"timestamp":"2026-01-03T%02d:%02d:00Z","type":"assistant","message":{"usage":{"input_tokens":10}}}`, i/60, i%60)
+		if err := tr.scan(strings.NewReader(line), "Claude Code", "x"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i := 360; i >= 0; i -= 30 {
+		if i != 180 {
+			add(i)
+		}
+	}
+	if tr.LongSessions != 0 || tr.DeepSessions != 1 || tr.sessions["Claude Code:x"].longest.Minutes() != 150 {
+		t.Fatal(tr.Report)
+	}
+	add(180)
+	add(391)
+	if tr.LongSessions != 1 || tr.DeepSessions != 1 || tr.sessions["Claude Code:x"].longest.Minutes() != 360 || tr.Sessions != 1 {
+		t.Fatal(tr.Report)
 	}
 }

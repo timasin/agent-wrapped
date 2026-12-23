@@ -88,6 +88,9 @@ func (r Report) Tokens() int64 { return r.Input + r.Output + r.CacheReads + r.Ca
 
 type sessionStats struct {
 	first, last time.Time
+	short       bool
+	timestamps  []int64
+	longest     time.Duration
 	events      int
 	tokens      int64
 }
@@ -107,6 +110,7 @@ func New(year int) *Tracker {
 }
 
 func (t *Tracker) scan(reader io.Reader, agent, session string) error {
+	dirty := make(map[string]bool)
 	var turnModel string
 	s := bufio.NewScanner(reader)
 	s.Buffer(make([]byte, 65536), 64<<20)
@@ -188,20 +192,27 @@ func (t *Tracker) scan(reader io.Reader, agent, session string) error {
 		}
 		id := agent + ":" + session
 		stats := t.sessions[id]
+		if stats.short {
+			t.ShortSessions--
+		}
 		if stats.events == 0 || stamp.Before(stats.first) {
 			stats.first = stamp
 		}
 		if stats.events == 0 || stamp.After(stats.last) {
 			stats.last = stamp
 		}
-		t.adjustDurations(t.sessions[id], -1)
+		stats.short = stats.events > 0 && stats.last.Sub(stats.first) < 15*time.Minute
+		if stats.short {
+			t.ShortSessions++
+		}
+		stats.timestamps = append(stats.timestamps, stamp.UnixNano())
+		dirty[id] = true
 		stats.events++
-		t.adjustDurations(stats, 1)
 		stats.tokens += total
 		t.sessions[id] = stats
 		t.MaxEvents = max(t.MaxEvents, stats.events)
 		t.MaxSessionTokens = max(t.MaxSessionTokens, stats.tokens)
-		t.LongestMinutes = max(t.LongestMinutes, int(stats.last.Sub(stats.first)/time.Minute))
+
 		t.Daily[stamp.YearDay()-1] += total
 		t.Sessions = len(t.sessions)
 		t.Events++
@@ -230,6 +241,23 @@ func (t *Tracker) scan(reader io.Reader, agent, session string) error {
 			t.PeakDay = day
 		}
 	}
+	// Logs can arrive out of order or span files. Count each session once.
+	for id := range dirty {
+		stats := t.sessions[id]
+		t.adjustDurations(stats.longest, -1)
+		stamps := stats.timestamps
+		sort.Slice(stamps, func(i, j int) bool { return stamps[i] < stamps[j] })
+		start := stamps[0]
+		for i, stamp := range stamps {
+			if i > 0 && stamp-stamps[i-1] > int64(30*time.Minute) {
+				start = stamp
+			}
+			stats.longest = max(stats.longest, time.Duration(stamp-start))
+		}
+		t.adjustDurations(stats.longest, 1)
+		t.LongestMinutes = max(t.LongestMinutes, int(stats.last.Sub(stats.first)/time.Minute))
+		t.sessions[id] = stats
+	}
 	return s.Err()
 }
 
@@ -254,14 +282,7 @@ func (t *Tracker) Load(root, agent string, optional bool) error {
 }
 
 // Replace each session's contribution as its observed time span grows.
-func (t *Tracker) adjustDurations(s sessionStats, delta int) {
-	if s.events < 2 {
-		return
-	}
-	span := s.last.Sub(s.first)
-	if span < 15*time.Minute {
-		t.ShortSessions += delta
-	}
+func (t *Tracker) adjustDurations(span time.Duration, delta int) {
 	if span >= time.Hour {
 		t.DeepSessions += delta
 	}

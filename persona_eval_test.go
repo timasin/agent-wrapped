@@ -88,3 +88,15 @@ func TestCardCopy(t *testing.T) {
 		t.Fatalf("%v %s", err, out)
 	}
 }
+
+func TestMarathonShare(t *testing.T) {
+	var r Report
+	r.Events, r.Sessions, r.ActiveDays, r.LongSessions = 2000, 200, 100, 8
+	if p := profile(r); p.Name == "Marathon Coder" || slices.Contains(p.Traits, "Marathon Coder") {
+		t.Fatal(p)
+	}
+	r.LongSessions = 100
+	if p := profile(r); p.Name != "Marathon Coder" {
+		t.Fatal(p)
+	}
+}

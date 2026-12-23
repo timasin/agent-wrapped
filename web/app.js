@@ -316,7 +316,7 @@ function draw(j, phase = null) {
       );
       row(
         444,
-        "Longest session",
+        "Longest session span",
         Math.floor(r.LongestMinutes / 60) +
           "h " +
           (r.LongestMinutes % 60) +
