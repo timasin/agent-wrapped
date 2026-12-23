@@ -1,8 +1,35 @@
 # Agent Wrapped
 
-Turn your Claude Code and Codex session history into up to seven shareable cards. See how many tokens you used, when you coded most and which developer personality fits your habits.
+**What kind of developer were you this year?** Turn your Claude Code and Codex history into up to seven shareable cards and a 15-second video.
 
-**You can install it at the end of the year.** Agent Wrapped reads logs your coding agents already saved on your local machine. It runs offline, without an API key, account or LLM.
+[**Download for Mac, Windows or Linux**](#download-and-run) · [**Get the Claude or ChatGPT skill**](#use-the-skill) · [**Run with npm**](#run-with-one-command)
+
+![Four fictional Agent Wrapped cards showing a year in AI coding, top models, a coding activity heatmap and the Midnight Operator personality](docs/preview.png)
+
+*Demo data. Your recap covers only the history your coding agents saved on this computer.*
+
+See which model did the most work, when you coded most and what earned you a personality like Midnight Operator or Patch Artist. You can start today, even if you wrote your first prompt in January.
+
+**Your logs stay on your computer.** The standalone app works offline without an account, API key or AI subscription. You choose which cards to share.
+
+## Use the skill
+
+[**Download the Agent Wrapped skill (.zip)**](https://raw.githubusercontent.com/timasin/agent-wrapped/main/agent-wrapped-skill.zip) · [Review the instructions](skills/agent-wrapped/SKILL.md)
+
+Keep the ZIP intact. Upload it once in the app you use. Availability depends on your account and workspace settings.
+
+| App | Where to install |
+| --- | --- |
+| [Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude) | Open **Customize → Skills → + → Create skill**, upload the ZIP and enable Agent Wrapped. |
+| [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) | Open **Plugins → Skills → Add → Upload from your computer** and select the ZIP. Review the scan result. |
+
+Try this prompt.
+
+> Make my Agent Wrapped for this year. Explain my developer personality and draft a short LinkedIn caption.
+
+The skill can launch the recap if your assistant can run commands on your computer with your permission. Installing it alone gives no access to your computer or chat history. If the assistant cannot run the app, [download it below](#download-and-run), open your recap and use **Save card**. Share only a PNG or figures you want the assistant to see. Anything you upload goes to your chat provider. Keep raw session logs private.
+
+**Just curious?** Ask for a demo with fictional data, or [preview it with npm](#run-with-one-command).
 
 ## Download and run
 

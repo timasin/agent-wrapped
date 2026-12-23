@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Wrapped"
+  short_description: "Make a shareable recap of your Claude Code and Codex year"
+  default_prompt: "Use $agent-wrapped to create my coding recap for this year."
