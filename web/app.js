@@ -1,0 +1,316 @@
+const $ = (s) => document.querySelector(s),
+  c = $("canvas"),
+  g = c.getContext("2d"),
+  K = "#141322",
+  L = "#beff55",
+  V = "#b8a2ff",
+  P = "#ff9271",
+  W = "#fff7e8";
+const fmt = (n) => n.toLocaleString("en-US");
+const total = r.Input + r.Output + r.CacheReads + r.CacheWrites;
+const peak = (a) => a.indexOf(Math.max(...a));
+const hour = peak(r.Hours);
+const month =
+  "January February March April May June July August September October November December".split(
+    " ",
+  )[peak(r.Months)];
+const topAgent = Object.keys(r.Agents).sort(
+  (a, b) => r.Agents[b] - r.Agents[a],
+)[0];
+$("h1").textContent = r.Year + " replay";
+$("strong").textContent = r.Demo ? "Demo data" : "Local data · UTC";
+let i = 0,
+  start,
+  alt;
+function box(x, y, w, h, f) {
+  g.fillStyle = f;
+  g.fillRect(x, y, w, h);
+}
+function t(s, y, z, x = 38, f = K, m = false) {
+  g.fillStyle = f;
+  g.font = "bold " + z + "px " + (m ? "monospace" : "Arial");
+  g.letterSpacing = m ? "0px" : -z * 0.055 + "px";
+  g.fillText(s, x, y, 508 - x);
+  alt.push(s);
+}
+function star(x, y, r, f) {
+  for (let j = -4; j <= 4; j++) {
+    let w = [5, 2, 1, 1, 1][Math.abs(j)];
+    box(x - w * r, y + j * r, 2 * w * r, r, f);
+  }
+}
+function cat(x, y, u, col) {
+  let rows = [
+    "  ##         ##  ",
+    "  #o#       #o#  ",
+    "  #oo#######oo#  ",
+    "  #ooooooooooo#  ",
+    " #ooooooooooooo# ",
+    " #oo##ooooo##oo# ",
+    " #oo##ooooo##oo# ",
+    " #oooooo#oooooo# ",
+    "  #ooooooooooo#  ",
+    "   ###########  #",
+    "   #ooooooooo#  #",
+    "  #ooooooooooo###",
+  ];
+  rows.forEach((s, j) =>
+    [...s].forEach((a, k) => {
+      if (a != " ") box(x + k * u, y + j * u, u, u, a == "#" ? K : col);
+    }),
+  );
+  box(x - u, y + 9 * u, 16 * u, 8 * u, K);
+  box(x, y + 10 * u, 14 * u, 7 * u, V);
+  box(x - 3 * u, y + 17 * u, 20 * u, u, K);
+  t(">_", y + 15 * u, u * 4, x + 4.5 * u, K, true);
+}
+const names = [
+  "Year in code",
+  "Token count",
+  "Coding habits",
+  "Agent records",
+  "Developer type",
+  r.Year + 1 + (r.Savings ? " savings" : " resolution"),
+];
+names.forEach((n, j) => {
+  let b = document.createElement("button");
+  b.innerHTML = "0" + (j + 1) + " <span>　" + n + "</span>";
+  b.ariaLabel = n;
+  b.onclick = () => draw(j);
+  $("nav").append(b);
+});
+function draw(j) {
+  i = (j + 6) % 6;
+  alt = [];
+  document
+    .querySelectorAll("nav button")
+    .forEach((b, k) => b.setAttribute("aria-current", k == i));
+  g.setTransform(2, 0, 0, 2, 0, 0);
+  let bg = [L, W, K, P, V, L][i],
+    ink = i == 2 ? W : K;
+  box(0, 0, 540, 675, bg);
+  t(">_ AGENT WRAPPED", 48, 17, 38, ink, true);
+  t(String(r.Year), 48, 17, 459, ink, true);
+  for (let y of [68, 608]) box(38, y, 464, 2, ink);
+  t(
+    (r.Demo ? "DEMO" : "UTC") + "  /  " + names[i].toUpperCase(),
+    644,
+    14,
+    38,
+    ink,
+    true,
+  );
+  t("0" + (i + 1) + " / 06", 644, 15, 438, ink, true);
+  function row(y, a, b) {
+    box(38, y - 34, 464, 1, K);
+    t(a, y, 19);
+    let z = 23;
+    g.font = "bold 23px Arial";
+    g.letterSpacing = "-1.265px";
+    t(b, y, z, 500 - g.measureText(b).width);
+  }
+  switch (i) {
+    case 0:
+      t("My year in", 150, 74);
+      t("AI coding", 230, 89);
+      for (let [x, y, r] of [
+        [72, 345, 4],
+        [425, 277, 3],
+        [462, 398, 5],
+        [123, 262, 2],
+        [103, 465, 3],
+        [407, 469, 2],
+      ])
+        star(x, y, r, K);
+      cat(180, 265, 12, W);
+      t(
+        fmt(r.Sessions) +
+          (r.Sessions === 1 ? " session later…" : " sessions later…"),
+        541,
+        36,
+      );
+      t("I still type “please” in the terminal.", 579, 24);
+      break;
+    case 1:
+      t(total >= 1e9 ? "I joined the" : "My agents had", 137, 49);
+      t(total >= 1e9 ? "three-comma club." : "a lot to say.", 194, 52);
+      box(38, 233, 464, 200, K);
+      t(fmt(total), 334, 71, 55, L);
+      t("TOKENS CONSUMED", 392, 19, 59, W, true);
+      for (let x = 38; x < 500; x += 16) box(x, 432, 8, 7, K);
+      t(r.Cost ? "$" + fmt(r.Cost) : fmt(r.Output), 533, 80);
+      t(
+        r.Cost ? "Estimated API cost for the same usage" : "Output tokens",
+        576,
+        22,
+      );
+      break;
+    case 2:
+      t((hour % 12 || 12) + (hour < 12 ? " AM" : " PM"), 201, 102, 32, L);
+      box(423, 103, 63, 70, V);
+      box(411, 115, 87, 46, V);
+      box(441, 92, 60, 54, K);
+      star(391, 176, 3, W);
+      star(366, 111, 2, W);
+      t("My busiest hour (UTC).", 252, 37, 38, W);
+      t(
+        hour < 6 || hour >= 22
+          ? "Apparently, I work the night shift."
+          : "My calendar calls this focus time.",
+        291,
+        24,
+        38,
+        V,
+      );
+      const max = Math.max(...r.Daily);
+      r.Daily.forEach((v, n) => {
+        const q = Math.sqrt(v / max);
+        box(
+          38 + Math.floor(n / 7) * 8.8,
+          350 + (n % 7) * 12,
+          7,
+          10,
+          !v ? "#363344" : q < 0.4 ? "#605586" : q < 0.75 ? V : L,
+        );
+      });
+      t("JAN          DAILY TOKENS (UTC)         DEC", 461, 14, 38, W, true);
+      t(month, 543, 56, 38, L);
+      t("Busiest month by token volume", 579, 23, 38, W);
+      break;
+    case 3:
+      const count = r.MaxEvents;
+      t(r.Demo ? "“One more try.”" : "One session.", 149, 66);
+      t(fmt(count), 337, Math.min(218, 438 / fmt(count).length), 27);
+      const blocks = Math.min(count, 48);
+      for (let n = 0; n < blocks; n++)
+        box(
+          303 + (n % 8) * 25,
+          195 + Math.floor(n / 8) * 25,
+          18,
+          18,
+          n === blocks - 1 ? W : K,
+        );
+      t(
+        r.Demo
+          ? "Iterations in my longest agent loop"
+          : "Usage events in my busiest session",
+        386,
+        26,
+      );
+      row(
+        464,
+        "Longest session",
+        Math.floor(r.LongestMinutes / 60) +
+          "h " +
+          (r.LongestMinutes % 60) +
+          "m",
+      );
+      if (r.Demo) {
+        row(519, "Costliest session", "$178");
+        row(574, "Total tool calls", "84,291");
+      } else {
+        row(519, "Most tokens in a session", fmt(r.MaxSessionTokens));
+        row(574, "Peak day", r.PeakDay);
+      }
+      break;
+    case 4:
+      const profiles = {
+        "Night Owl": [
+          "The Midnight",
+          "Operator",
+          "My bedtime is",
+          "“after this build.”",
+        ],
+        Explorer: ["The Code", "Explorer", "Just looking.", "For now."],
+        "Steady Builder": ["The Steady", "Builder", "Same time", "tomorrow."],
+        Multitasker: ["The Tab", "Collector", "One more tab", "should do it."],
+        "Focused Builder": [
+          "The Deep",
+          "Diver",
+          "Headphones on.",
+          "World off.",
+        ],
+      };
+      const [a, b, line, punch] = profiles[r.Name];
+      t("MY DEVELOPER TYPE", 112, 17, 38, K, true);
+      t(a, 181, 65);
+      t(b, 251, Math.min(72, 550 / b.length));
+      cat(344, 202, 9, L);
+      star(472, 175, 3, K);
+      t(line, 319, 26);
+      t(punch, 351, 26);
+      if (r.Demo) {
+        row(452, "Favourite model", "Claude Opus");
+        row(511, "Favourite tool", "AWS");
+        row(570, "Most used tool", "Bash");
+      } else {
+        row(452, "Top agent by tokens", topAgent);
+        row(511, "Active days", fmt(r.ActiveDays));
+        row(570, "Usage events", fmt(r.Events));
+      }
+      break;
+    case 5:
+      t("My " + (r.Year + 1) + " resolution", 143, 48);
+      if (r.Savings) {
+        t("Spend less on", 205, 51);
+        t("“try again.”", 263, 56);
+        box(38, 300, 464, 175, K);
+        t("$" + fmt(r.Savings), 415, 112, 54, L);
+        star(449, 344, 4, W);
+        t("Potential annual savings", 520, 34);
+        t(
+          "About " +
+            Math.round((100 * r.Savings) / r.Cost) +
+            "% of my estimated API cost.",
+          561,
+          23,
+        );
+      } else {
+        t("Make every", 205, 51);
+        t("token count.", 263, 56);
+        box(38, 300, 464, 175, K);
+        t(fmt(Math.round(total / r.Sessions)), 415, 96, 54, L);
+        t("Tokens per session this year", 520, 32);
+        t("Next year, shorter prompts. Probably.", 561, 23);
+      }
+      break;
+  }
+  c.ariaLabel = alt.join(". ");
+}
+$("#prev").onclick = () => draw(i - 1);
+$("#next").onclick = () => draw(i + 1);
+onkeydown = (e) => {
+  if (e.key == "ArrowLeft") draw(i - 1);
+  if (e.key == "ArrowRight") draw(i + 1);
+};
+c.onpointerdown = (e) => {
+  start = e.clientX;
+  c.setPointerCapture(e.pointerId);
+};
+c.onpointerup = (e) => {
+  let dx = start - e.clientX;
+  if (Math.abs(dx) > 35) draw(i + Math.sign(dx));
+};
+$("#save").onclick = () => {
+  let a = document.createElement("a");
+  a.download = "Agent-Wrapped-" + r.Year + "-0" + (i + 1) + ".png";
+  a.href = c.toDataURL();
+  a.click();
+};
+draw(0);
+
+// Print one portrait page per card, then restore the selected chapter.
+$("#print").onclick = () => window.print();
+window.onbeforeprint = () => {
+  const selected = i;
+  const pages = $("#pages");
+  pages.replaceChildren();
+  names.forEach((_, index) => {
+    draw(index);
+    const copy = c.cloneNode(false);
+    copy.getContext("2d").drawImage(c, 0, 0);
+    pages.append(copy);
+  });
+  draw(selected);
+};
+window.onafterprint = () => $("#pages").replaceChildren();

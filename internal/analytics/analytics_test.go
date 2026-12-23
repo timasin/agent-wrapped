@@ -1,0 +1,53 @@
+package analytics
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestClaude(t *testing.T) {
+	tr := New(2026)
+	line := `{"type":"assistant","timestamp":"2026-01-01T01:00:00+01:00","sessionId":"s","message":{"id":"m","usage":{"input_tokens":10,"cache_read_input_tokens":23,"cache_creation_input_tokens":4,"output_tokens":5}}}` + "\n"
+	for _, file := range []string{"original", "copy"} {
+		if err := tr.scan(strings.NewReader(line), "Claude Code", file); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if tr.Tokens() != 42 || tr.Months[0] != 42 || tr.Sessions != 1 || tr.PeakDay != "2026-01-01" || tr.CacheWrites != 4 {
+		t.Fatal(tr.Report)
+	}
+}
+
+func TestCodex(t *testing.T) {
+	tr := New(2026)
+	line := `{"type":"event_msg","timestamp":"2026-12-01T00:00:00Z","payload":{"type":"token_count","info":{"last_token_usage":{"input_tokens":100,"cached_input_tokens":80,"output_tokens":7,"reasoning_output_tokens":4},"total_token_usage":{"total_tokens":999}}}}` + "\n"
+	data := "broken\n" + line + line + strings.Replace(line, "999", "1106", 1)
+	if err := tr.scan(strings.NewReader(data), "Codex", "a"); err != nil {
+		t.Fatal(err)
+	}
+	if tr.Tokens() != 214 || tr.Input != 40 || tr.CacheReads != 160 || tr.ActiveDays != 1 || tr.Skipped != 1 || tr.Months[11] != 214 {
+		t.Fatal(tr.Report)
+	}
+}
+
+func TestYearBoundary(t *testing.T) {
+	tr := New(2026)
+	data := `{"type":"assistant","timestamp":"2026-01-01T00:01:00+01:00","message":{"usage":{"input_tokens":100}}}`
+	if err := tr.scan(strings.NewReader(data), "Claude Code", "a"); err != nil {
+		t.Fatal(err)
+	}
+	if tr.Tokens() != 0 || tr.Skipped != 0 {
+		t.Fatal(tr.Report)
+	}
+}
+
+func TestSessionRecords(t *testing.T) {
+	tr := New(2024)
+	line := `{"type":"assistant","timestamp":"2024-12-31T23:15:00Z","sessionId":"a","message":{"usage":{"input_tokens":11}}}` + "\n"
+	if err := tr.scan(strings.NewReader(line+strings.Replace(line, "23:15", "21:00", 1)), "Claude Code", "log"); err != nil {
+		t.Fatal(err)
+	}
+	if tr.Daily[365] != 22 || tr.MaxSessionTokens != 22 || tr.MaxEvents != 2 || tr.LongestMinutes != 135 {
+		t.Fatal(tr.Report)
+	}
+}
