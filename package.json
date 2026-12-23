@@ -1,9 +1,35 @@
 {
   "name": "agent-wrapped",
   "version": "0.1.0",
-  "private": true,
   "license": "Apache-2.0",
-  "bin": {"agent-wrapped": "cli.cjs"},
-  "engines": {"node": ">=18"},
-  "files": ["cli.cjs", "builds.json"]
+  "bin": {
+    "agent-wrapped": "cli.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "cli.cjs",
+    "builds.json",
+    "registry-launch"
+  ],
+  "description": "Your year in Claude Code and Codex, wrapped in six shareable cards. Runs locally.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/timasin/agent-wrapped.git"
+  },
+  "homepage": "https://github.com/timasin/agent-wrapped#readme",
+  "keywords": [
+    "claude-code",
+    "codex",
+    "wrapped",
+    "cli"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "prepublishOnly": "node -e \"require('node:fs').writeFileSync('registry-launch','npm')\"",
+    "postpublish": "node -e \"require('node:fs').rmSync('registry-launch',{force:true})\""
+  }
 }

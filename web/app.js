@@ -89,17 +89,11 @@ function draw(j) {
   let bg = [L, W, K, P, V, L][i],
     ink = i == 2 ? W : K;
   box(0, 0, 540, 675, bg);
-  t(">_ AGENT WRAPPED", 48, 17, 38, ink, true);
+  t(">_ AGENT WRAPPED" + (r.Demo ? "  /  DEMO" : "  /  UTC"), 48, 17, 38, ink, true);
   t(String(r.Year), 48, 17, 459, ink, true);
   for (let y of [68, 608]) box(38, y, 464, 2, ink);
-  t(
-    (r.Demo ? "DEMO" : "UTC") + "  /  " + names[i].toUpperCase(),
-    644,
-    14,
-    38,
-    ink,
-    true,
-  );
+  t(r.NpmLaunch ? "npx agent-wrapped" : "npx github:timasin/agent-wrapped",
+    644, r.NpmLaunch ? 22 : 17, 38, ink, true);
   t("0" + (i + 1) + " / 06", 644, 15, 438, ink, true);
   function row(y, a, b) {
     box(38, y - 34, 464, 1, K);

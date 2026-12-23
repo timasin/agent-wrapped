@@ -12,12 +12,12 @@ install_and_run() {
     *) echo "Unsupported CPU architecture." >&2; exit 1 ;;
   esac
   target="$os-$arch"
-  revision=b87471e54ef3071a4504169893659c7f4abf0d0c
+  revision=ae4d2c41c8fb3471b6a49a891ac221e5263cbb8c
   case "$target" in
-    darwin-amd64) expected=38c307d11c8ebdce7f53e279bd83618955b05a7e9373e31939dadce3e6acee93 ;;
-    darwin-arm64) expected=f464acc2f569ebec2f2c0e59934e965724996b3cd4a958aac33fa8cc0fb6e052 ;;
-    linux-amd64) expected=a3aa02195a3d1375c5fa19c80e2fddf3f4358dc13a314cce492ec23942191b32 ;;
-    linux-arm64) expected=03ee78f1717f52e1bb6785e9e762f9b52188e3d4c07cc985ef8d8e66651a5441 ;;
+    darwin-amd64) expected=b57c817ec8dded89d09ef05ac478fcabeb949c1fe798c9342c3037f7acc7b7a8 ;;
+    darwin-arm64) expected=2b8773402408c84e26adb7fe81c1a68744e80286b802a381840219e7e7ebd574 ;;
+    linux-amd64) expected=35b75bca51070fb7ac73a565da34cf17bca9edf0e4599059d7d90e0423b6dc9f ;;
+    linux-arm64) expected=1a13229cce72780a8d57d15ef3d63fe4731b192490ca2bc6b69642ac43aecc56 ;;
   esac
   dir="$HOME/.local/bin"
   mkdir -p "$dir"

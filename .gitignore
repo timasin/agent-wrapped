@@ -34,3 +34,4 @@ go.work.sum
 # .vscode/
 
 /agent-wrapped
+/registry-launch

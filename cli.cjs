@@ -34,6 +34,8 @@ async function run() {
       fs.rmSync(tmp, {recursive:true, force:true});
     }
   }
+  // Only npm releases include this marker. GitHub installs keep the GitHub command.
+  process.env.AGENT_WRAPPED_SOURCE = fs.existsSync(path.join(__dirname, 'registry-launch')) ? 'npm' : 'github';
   const result = spawnSync(binary, process.argv.slice(2), {stdio:'inherit'});
   if (result.error) throw result.error;
   process.exitCode = result.status ?? 1;
