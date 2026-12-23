@@ -65,6 +65,8 @@ func (r Report) Podium() []ModelTotal {
 }
 
 type Report struct {
+	HistoryOnly                                                                       [366]bool
+	HistoryDays                                                                       int
 	Models                                                                            map[string]int64
 	UnattributedTokens                                                                int64
 	MostUsedTool                                                                      string

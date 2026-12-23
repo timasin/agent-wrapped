@@ -64,6 +64,35 @@ function cat(x, y, u, col) {
   box(x - 3 * u, y + 17 * u, 20 * u, u, K);
   t(">_", y + 15 * u, u * 4, x + 4.5 * u, K, true);
 }
+function drawActivity() {
+  const high = Math.max(1, ...r.Daily);
+  const history = "#ffae6c";
+  const low = "#a493ff";
+  const mid = "#62e6db";
+  const days = new Date(0);
+  days.setUTCFullYear(r.Year, 0, 1);
+  // Retain a high-contrast minimum for even a single token.
+  for (let n = 0; days.getUTCFullYear() === r.Year; n++, days.setUTCDate(days.getUTCDate()+1)) {
+    const x = 38 + Math.floor(n / 7) * 8.8;
+    if (days.getUTCDate() === 1) {
+      t("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[days.getUTCMonth()], 335, 14, x, W, true);
+    }
+    const v = r.Daily[n];
+    const color = v > 0 ? (v >= high * 0.55 ? L : v >= high * 0.12 ? mid : low)
+      : r.HistoryOnly[n] ? history : "#302f40";
+    box(x, 346 + (n % 7) * 12, 7.4, 10, color);
+  }
+  const key = (x, color, label) => {
+    box(x, 449, 12, 12, color);
+    t(label, 461, 17, x + 19, W);
+  };
+  key(38, history, "History only");
+  key(175, low, "Low");
+  key(259, mid, "Medium");
+  key(385, L, "High tokens");
+  alt.push(r.ActiveDays + " days with tokens, " + r.HistoryDays + " history-only days");
+}
+
 function drawPodium() {
   const ranks = r.Podium;
   const colors = ["#5220fa", "#e32d8d", "#21191a"];
@@ -203,8 +232,8 @@ function draw(j) {
       t("I still type “please” in the terminal.", 579, 24);
       break;
     case 1:
-      t(total >= 1e9 ? "I joined the" : "My agents had", 137, 49);
-      t(total >= 1e9 ? "three-comma club." : "a lot to say.", 194, 52);
+      t(total >= 1e9 ? "Finally, I’m in the" : "My agents had", 137, 49);
+      t(total >= 1e9 ? "billionaire club." : "a lot to say.", 194, 52);
       box(38, 233, 464, 200, K);
       t(fmt(total), 334, 71, 55, L);
       t("TOKENS CONSUMED", 392, 19, 59, W, true);
@@ -233,18 +262,7 @@ function draw(j) {
         38,
         V,
       );
-      const max = Math.max(...r.Daily);
-      r.Daily.forEach((v, n) => {
-        const q = Math.sqrt(v / max);
-        box(
-          38 + Math.floor(n / 7) * 8.8,
-          350 + (n % 7) * 12,
-          7,
-          10,
-          !v ? "#363344" : q < 0.4 ? "#605586" : q < 0.75 ? V : L,
-        );
-      });
-      t("JAN          DAILY TOKENS (UTC)         DEC", 461, 14, 38, W, true);
+      drawActivity();
       t(month, 543, 56, 38, L);
       t("Busiest month by token volume", 579, 23, 38, W);
       break;
@@ -290,7 +308,7 @@ function draw(j) {
       const captions = {
         "Midnight Operator": ["My bedtime is", "“after this build.”"],
         "Weekend Warrior": ["Saturday plans?", "Ship something."],
-        "Token Billionaire": ["Three commas.", "Still counting."],
+        "Token Billionaire": ["A billion tokens.", "Still no yacht."],
         "Tab Collector": ["One more tab", "should do it."],
         "Marathon Coder": ["Five more minutes.", "Six hours ago."],
         "Consistency Machine": ["Same time", "tomorrow."],
@@ -334,7 +352,7 @@ function draw(j) {
       row(
         570,
         r.Traits?.[1] ? "Also" : "Active days",
-        r.Traits?.[1] || fmt(r.ActiveDays),
+        r.Traits?.[1] || fmt(r.ActiveDays + r.HistoryDays),
       );
       break;
     case 5:

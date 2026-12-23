@@ -97,6 +97,11 @@ func run() error {
 				}
 			}
 		}
+		if defaults {
+			if err := t.LoadActivity(filepath.Dir(*claude)); err != nil {
+				fmt.Fprintln(os.Stderr, "Could not read all supplemental activity:", err)
+			}
+		}
 	}
 	r := Report{t.Report}
 	if r.Skipped > 0 {
@@ -117,6 +122,9 @@ func run() error {
 	case "svg":
 		return template.Must(template.New("card").Funcs(template.FuncMap{"num": number}).Parse(card)).Execute(os.Stdout, r)
 	case "text":
+		if r.HistoryDays > 0 {
+			fmt.Printf("%d recorded days (%d with tokens, %d history only)\n", r.ActiveDays+r.HistoryDays, r.ActiveDays, r.HistoryDays)
+		}
 		p := profile(r)
 		fmt.Printf("%s · %s · %d recorded tool calls\n", p.Name, p.Why, r.ToolCalls)
 		if r.MostUsedToolCount > 0 {

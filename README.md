@@ -68,7 +68,7 @@ By default, the CLI selects the **current calendar year in UTC**, from January 1
 
 Each event is assigned to a year by its UTC timestamp. A session crossing New Year's Eve can appear in both years, with only the relevant events counted in each report.
 
-**The recap is only as complete as your local logs.** If you changed laptops in October and only have logs from October onward, the recap covers those months. It cannot recover deleted logs or fetch history from your provider. A blank day in the heatmap can mean no activity or missing records. The CLI cannot tell which.
+**The recap is only as complete as your local logs.** If you changed laptops in October and only have logs from October onward, the recap covers those months. It cannot recover deleted logs or fetch history from your provider. The default scan also checks `~/.claude/history.jsonl` timestamps and dated activity in `~/.claude/stats-cache.json`. These sources can recover calendar days without restoring missing token counts. Explicit agent paths disable this extra scan. A blank day in the heatmap can mean no activity or missing records. The CLI cannot tell which.
 
 ## How it works
 
@@ -117,8 +117,8 @@ The HTML file contains the full interactive recap. The SVG is a single overview 
 ## Understanding your results
 
 - **Usage events** are accepted records with token usage. One event does not necessarily equal one prompt, tool call or agent loop.
-- **Sessions and active days** require at least one usage event. Session duration spans the first and last observed events in the selected year and includes idle time. A single event gives a duration of zero.
-- **Activity** uses event count for the busiest hour and token volume for the top agent, busiest month and peak day. Tied peak days use the earliest date. Heatmap columns cover consecutive seven-day blocks starting January 1. JSON months run from January through December.
+- **Sessions and token-backed active days** require at least one usage event. Session duration spans the first and last observed events in the selected year and includes idle time. A single event gives a duration of zero.
+- **Activity** uses event count for the busiest hour and token volume for the top agent, busiest month and peak day. Tied peak days use the earliest date. Orange cells mark history-only days. Purple, teal and lime show increasing daily token volume relative to the busiest day. Even one token lights up a cell. In JSON, `ActiveDays` counts days with tokens and `HistoryDays` counts additional dates in `HistoryOnly`. Overlaps count once. Historical dates do not change token totals, session counts, model rankings or personality rules. Heatmap columns cover consecutive seven-day blocks starting January 1. JSON months run from January through December.
 - **Claude Code tokens** include input, cache reads, cache writes and output. **Codex tokens** use `last_token_usage`. Cached input is already part of input, and reasoning tokens are included in output.
 
 ### Cost and savings
