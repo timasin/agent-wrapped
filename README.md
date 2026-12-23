@@ -18,9 +18,15 @@
 
 **No upload needed for highlights.** The assistant uses available conversations or examples you supply. It tells you what it could see. A skill cannot unlock every past conversation or reach into your other accounts. If only one thread is visible, the result covers that thread.
 
-The skill returns cards in the chat. Where Python and downloadable files are supported, it also makes an HTML gallery. Download and open it in a browser to save individual 1080 × 1350 PNGs. Review the cards before sharing. Skill availability and tools vary by account and workspace.
+The skill returns cards in the chat. Where Python and file downloads are available, it also makes a self-contained HTML replay with the same pixel art and controls as the coding edition. Open it in your browser and swipe through the cards or use the arrow keys.
 
-**No Skills menu?** Paste the prompt above in a regular chat for a text recap. The bundled export calculator and gallery require the skill.
+- **Save card** downloads a 1080 × 1350 PNG.
+- **Print / Save PDF** gives you a carousel with one page per card.
+- **Play 15s recap** previews the animation. **Save video** records it as MP4 or WebM in supported browsers. Keep the tab visible for 15 seconds.
+
+Highlights have a cover and up to five story cards. Export-based replays add measured activity and rankings. Review the cards before sharing. Skill availability and tools vary by account and workspace.
+
+**No Skills menu?** Paste the prompt above in a regular chat for a text recap. The bundled export calculator and replay require the skill.
 
 ### Want numbers?
 
@@ -33,7 +39,11 @@ Unzip the download on your computer. Conversation files contain private messages
 
 > Make my 2026 Wrapped from these conversation files. Use Europe/Berlin time. Show me the results and make downloadable cards.
 
-The calculator counts dated user messages, conversations and active days. It finds your peak hour, busiest month and longest thread by user message count. It follows the selected ChatGPT branch when available and counts human messages in Claude. Personalities use playful English keyword rules with a thread-length fallback. Results cover the supplied files only. The gallery contains card text and figures. It does not embed the original export.
+The calculator counts dated user messages, conversations and active days. It finds your peak hour, busiest month and longest thread by user message count. It follows the selected ChatGPT branch when available and counts human messages in Claude. Personalities use playful English keyword rules with a thread-length fallback. Results cover the supplied files only. The replay contains card text and aggregate figures, including daily message counts. It does not embed the original export.
+
+![Sample export replay showing message volume, a prompt podium, daily activity and a chat personality](docs/chat-stats.png)
+
+*Seven cards from an export — cover, messages, prompt mix, activity, chat records, personality and resolution. Figures shown here are fictional.*
 
 ## Coding edition
 

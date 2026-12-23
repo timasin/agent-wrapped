@@ -1,47 +1,529 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:">
-<title>Agent Wrapped • My year in AI</title>
-<style>
-*{box-sizing:border-box}body{background:#151323;color:#fff9ed;font:17px system-ui;margin:0 auto;padding:4vw;max-width:1450px}
-h1{font-size:clamp(34px,6vw,80px);letter-spacing:-.06em;margin:0}p{color:#c5bdd7}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:26px;margin-top:32px}
-canvas{width:100%;border-radius:16px;display:block}button{background:#fff9ed;border:0;border-radius:20px;font:bold 15px system-ui;padding:10px 20px;margin-top:12px;cursor:pointer}
-</style>
-<h1>My year in AI</h1><p></p><main></main>
-<script>
-const [scope,deck]=/*DATA*/;
-document.querySelector("p").textContent=scope+"  •  Save a card to share it.";
-const ink="#151323",lime="#c0ff58",purple="#b9a2ff",cream="#fff9ed",orange="#ff916d";
-deck.forEach(([label,title,line],i)=>{
- const box=document.createElement("section"), c=document.createElement("canvas"), g=c.getContext("2d");
- c.width=1080;c.height=1350;c.setAttribute("aria-label",[label,title,line].join(". "));
- let bg=[lime,purple,ink,orange,cream][i],fg=bg===ink?lime:ink;
- function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
- function text(s,y,size,max=940,mono=false){
-  g.fillStyle=fg;g.font="bold "+size+"px "+(mono?"monospace":"Arial, sans-serif");g.fillText(s,70,y,max)
- }
- function wrap(s,y,size){
-  g.font="bold "+size+"px Arial";let row="";
-  for(const word of s.split(/\s+/)){
-   if(row && g.measureText(row+" "+word).width>935){text(row,y,size);row="";y+=size*1.14}
-   row+=(row?" ":"")+word
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:">
+<title>Agent Wrapped</title>
+<style>* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #17171b;
+  color: white;
+  font: 15px Arial;
+}
+main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6vw;
+  min-height: 100svh;
+  padding: 24px;
+}
+aside {
+  width: 274px;
+}
+b {
+  font: bold 15px monospace;
+  color: #c2ff59;
+}
+h1 {
+  font-size: 41px;
+  letter-spacing: -2px;
+  margin: 12px 0 24px;
+}
+button {
+  background: #303035;
+  border: none;
+  color: white;
+  padding: 13px;
+  border-radius: 9px;
+  font: bold 14px Arial;
+  cursor: pointer;
+}
+nav button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  color: #b9b9c3;
+}
+button:hover,
+button[aria-current="true"] {
+  background: #393940;
+  color: white;
+}
+#save {
+  background: #c2ff59;
+  color: black;
+  flex: 1;
+}
+footer {
+  display: flex;
+  gap: 6px;
+  margin-top: 24px;
+}
+p {
+  color: #aaaab5;
+  font: 13px/1.5 Arial;
+}
+canvas {
+  width: min(72vh, 52vw, 620px);
+  border-radius: 16px;
+  touch-action: pan-y;
+}
+@media (max-width: 740px) {
+  main {
+    flex-direction: column-reverse;
+    gap: 12px;
+    padding: 12px;
   }
-  text(row,y,size)
- }
- rect(0,0,1080,1350,bg);text("AGENT WRAPPED  /  0"+(i+1)+" OF 0"+deck.length,95,32,940,true);
- rect(70,128,940,5,fg);text(label.toUpperCase(),224,46,940,true);
- g.save();g.translate(532,504);g.rotate(i%2?.09:-.09);
- for(let j=0;j<12;j++){g.rotate(Math.PI/6);rect(-20,-206,40,412,fg)}
- rect(-193,-139,386,266,fg);rect(-157,-102,314,192,bg);
- for(let x of [-89,51])rect(x,-68,38,53,fg);
- rect(-58,27,116,22,fg);rect(-78,7,20,20,fg);rect(58,7,20,20,fg);g.restore();
- text(title,890,Math.min(190,Math.max(72,1670/title.length)));
- wrap(line,991,47);rect(70,1164,940,4,fg);text(scope,1227,30,940,true);
- text("github.com/timasin/agent-wrapped",1293,31,940,true);
- const button=document.createElement("button");button.textContent="Save PNG ↓";
- button.onclick=()=>{let a=document.createElement("a");a.href=c.toDataURL();a.download="agent-wrapped-"+(i+1)+".png";a.click()};
- box.append(c,button);document.querySelector("main").append(box)
+  aside,
+  canvas {
+    width: min(94vw, 60svh);
+  }
+  aside b,
+  h1 {
+    display: none;
+  }
+  nav {
+    display: flex;
+    gap: 5px;
+  }
+  nav button {
+    text-align: center;
+    padding: 9px;
+  }
+  span {
+    display: none;
+  }
+  footer {
+    margin-top: 8px;
+  }
+  p {
+    margin: 7px 0;
+  }
+}
+#print {
+  width: 100%;
+}
+#pages {
+  display: none;
+}
+@page {
+  size: 540px 675px;
+  margin: 0;
+}
+@media print {
+  main {
+    display: none;
+  }
+  #pages {
+    display: block;
+  }
+  #pages canvas {
+    display: block;
+    width: 540px;
+    height: 675px;
+    border-radius: 0;
+    break-after: page;
+  }
+  #pages canvas:last-child {
+    break-after: auto;
+  }
+}
+.movie {display:flex; gap:6px; margin-top:8px}
+.movie button {flex:1; padding:12px 4px}
+#video {background:#b8a2ff; color:#141322}
+button:disabled {opacity:.5; cursor:default}
+#status {font-size:13px; color:#c2ff59; line-height:1.4}
+#status:not(:empty) {margin-top:7px}
+@media (max-width:740px) {
+  main canvas {width:min(94vw,54svh)}
+  nav button {padding:8px 0}
+}
+</style>
+<main><aside><b>&gt;_ AGENT WRAPPED</b><h1></h1><nav></nav><footer><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button><button id="save">Save card ↓ PNG</button></footer>
+<div class="movie"><button id="play">Play 15s recap</button><button id="video">Save video</button></div>
+<div id="status" role="status"></div><p><strong></strong><br>Swipe or use the arrow keys to browse.</p><button id="print">Print / Save PDF</button></aside><canvas width="1080" height="1350" role="img"></canvas></main><section id="pages"></section>
+<script>const r=/*DATA*/;
+const $ = (s) => document.querySelector(s),
+  c = $("canvas"),
+  g = c.getContext("2d"),
+  K = "#141322",
+  L = "#beff55",
+  V = "#b8a2ff",
+  P = "#ff9271",
+  W = "#fff7e8";
+const fmt = (n) => n.toLocaleString("en-US");
+let i = 0,
+  start,
+  alt;
+function box(x, y, w, h, f) {
+  g.fillStyle = f;
+  g.fillRect(x, y, w, h);
+}
+function t(s, y, z, x = 38, f = K, m = false) {
+  g.fillStyle = f;
+  g.font = "bold " + z + "px " + (m ? "monospace" : "Arial");
+  g.letterSpacing = m ? "0px" : -z * 0.055 + "px";
+  g.fillText(s, x, y, 508 - x);
+  alt.push(s);
+}
+function star(x, y, r, f) {
+  for (let j = -4; j <= 4; j++) {
+    let w = [5, 2, 1, 1, 1][Math.abs(j)];
+    box(x - w * r, y + j * r, 2 * w * r, r, f);
+  }
+}
+function cat(x, y, u, col) {
+  let rows = [
+    "  ##         ##  ",
+    "  #o#       #o#  ",
+    "  #oo#######oo#  ",
+    "  #ooooooooooo#  ",
+    " #ooooooooooooo# ",
+    " #oo##ooooo##oo# ",
+    " #oo##ooooo##oo# ",
+    " #oooooo#oooooo# ",
+    "  #ooooooooooo#  ",
+    "   ###########  #",
+    "   #ooooooooo#  #",
+    "  #ooooooooooo###",
+  ];
+  rows.forEach((s, j) =>
+    [...s].forEach((a, k) => {
+      if (a != " ") box(x + k * u, y + j * u, u, u, a == "#" ? K : col);
+    }),
+  );
+  box(x - u, y + 9 * u, 16 * u, 8 * u, K);
+  box(x, y + 10 * u, 14 * u, 7 * u, V);
+  box(x - 3 * u, y + 17 * u, 20 * u, u, K);
+  // A different pixel-art laptop sticker for each personality.
+  const pixel = u * .82;
+  copyStyle.pixels.forEach((bits, row) => {
+    for (let col=0; col<7; col++) {
+      if (bits & (64 >> col)) box(x+4.1*u+col*pixel, y+10.6*u+row*pixel, pixel+.25, pixel+.25, K);
+    }
+  });
+}
+function drawActivity(progress) {
+  const high = Math.max(1, ...r.Daily);
+  const history = "#ffae6c";
+  const low = "#a493ff";
+  const mid = "#62e6db";
+  const days = new Date(0);
+  days.setUTCFullYear(r.Year, 0, 1);
+  // Retain a high-contrast minimum for even a single token.
+  for (let n = 0; days.getUTCFullYear() === r.Year; n++, days.setUTCDate(days.getUTCDate()+1)) {
+    const x = 38 + Math.floor(n / 7) * 8.8;
+    if (days.getUTCDate() === 1) {
+      t("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[days.getUTCMonth()], 335, 14, x, W, true);
+    }
+    const v = r.Daily[n];
+    const color = v > 0 ? (v >= high * 0.55 ? L : v >= high * 0.12 ? mid : low)
+      : false ? history : "#302f40";
+    box(x, 346 + (n % 7) * 12, 7.4, 10, n < progress * 366 ? color : "#302f40");
+  }
+  const key = (x, color, label) => {
+    box(x, 449, 12, 12, color);
+    t(label, 461, 17, x + 19, W);
+  };
+  key(38, "#302f40", "No data");
+  key(175, low, "Low");
+  key(259, mid, "Medium");
+  key(385, L, "High volume");
+  alt.push(r.ActiveDays + " active days");
+}
+
+
+// Report strings are drawn on canvas or assigned to textContent, never parsed as HTML.
+const measured = Boolean(r.Daily);
+const names = ["Year in AI", ...r.Deck.map(row => row[0])];
+const stickers = {
+  Wordsmith:[3,7,14,28,56,112,96], Planner:[34,127,65,127,69,75,81],
+  Maker:[8,28,62,127,28,28,28], "Curious mind":[62,99,3,14,8,0,8],
+  "Decision maker":[8,28,42,8,42,73,8], "Deep diver":[8,8,8,73,42,28,8],
+  Explorer:[28,34,73,85,73,34,28]
+};
+const copyStyle = {pixels: stickers[r.Persona] || [127,65,93,65,127,24,16]};
+$("h1").textContent = r.Year + " replay";
+$("strong").textContent = r.Coverage;
+names.forEach((name, j) => {
+  const b = document.createElement("button"), label = document.createElement("span");
+  label.textContent = "　" + name;
+  b.textContent = "0" + (j+1);
+  b.append(label);
+  b.ariaLabel = name;
+  b.onclick = () => draw(j);
+  $("nav").append(b);
+});
+function ease(x) {
+  return 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
+}
+function lines(value, y, size, color=K, max=3) {
+  // Shrink multi-line copy before wrapping. Canvas constrains a single long word.
+  let rows;
+  do {
+    rows = [""];
+    g.font = "bold "+size+"px Arial";
+    g.letterSpacing = "0px";
+    for (const word of value.trim().split(/\s+/)) {
+      let last = rows.length-1, next = (rows[last]+" "+word).trim();
+      if (rows[last] && g.measureText(next).width>460) rows.push(word);
+      else rows[last] = next;
+    }
+    if (rows.length<=max) break;
+    size -= 2;
+  } while (size>10);
+  rows.forEach((row,j)=>t(row,y+j*size*1.08,size,38,color));
+}
+function podium(rise) {
+  t("WHAT I ASKED FOR",116,17,38,K,true);
+  t("My prompt mix",184,56);
+  const items = r.Themes;
+  const order = items.length===3 ? [1,0,2] : items.map((_,k)=>k);
+  if (!items.length) {
+    cat(201,254,9,W);
+    t("No matching English keywords.",512,30);
+  }
+  order.forEach((rank,j)=>{
+    const [theme,hits]=items[rank], width=464/items.length, x=38+j*width;
+    const h=(248-60*rank)*rise, y=532-h;
+    box(x,y,width-6,h,["#5120ff","#df2d90",K][rank]);
+    t(theme,y-46,Math.min(21,210/theme.length),x+4);
+    t(fmt(hits)+" hits",y-18,17,x+5);
+    if(h>62) t(String(rank+1),y+53,48,x+width/2-16,W);
+  });
+  t(r.Deck[1][2],578,18);
+}
+function draw(j,phase=null) {
+  i=(j+names.length)%names.length;
+  alt=[];
+  document.querySelectorAll("nav button").forEach((b,k)=>b.setAttribute("aria-current",k===i));
+  g.setTransform(2,0,0,2,0,0);
+  const rise=phase===null?1:ease(phase*1.65), lift=phase===null?0:60*(1-rise)+5*Math.sin(phase*10);
+  const bg=measured?[L,W,"#d7ed70",K,P,V,L][i]:[L,W,K,P,V,L][i];
+  const ink=bg===K?W:K;
+  box(0,0,540,675,bg);
+  t(">_ AGENT WRAPPED",48,17,38,ink,true);
+  t(String(r.Year),48,17,459,ink,true);
+  for(const y of [68,608])box(38,y,464,2,ink);
+  t("github.com/timasin/agent-wrapped",636,17,38,ink,true);
+  t("0"+(i+1)+" / 0"+names.length,636,15,438,ink,true);
+  t(r.Coverage,660,16,38,ink);
+  const [label,title,line]=r.Deck[i-1]||[];
+  if(!i){
+    t("My year in",153,74);t("AI chats",228,79);
+    cat(185,268+lift,11,W);star(86,333,4,K);star(456,420,3,K);
+    t(measured?fmt(r.Chats)+(r.Chats===1?" conversation later…":" conversations later…"):"One quick question…",545,37);
+    t(measured?Object.keys(r.Sources).join(" + "):"And then a few follow-ups.",580,23);
+  }else if(!measured && i < names.length-2){
+    t(label.toUpperCase(),117,18,38,ink,true);
+    if(i===2){
+      star(440,183+lift,4,L);star(364,221,2,V);
+      t("…",218,86,38,L);
+      lines(title,302,59,L,2);
+      lines(line,451,32,W);
+    }else{
+      box(38,164+lift,464,187,K);
+      box(80,348+lift,32,28,K);
+      g.save();g.translate(19,0);g.scale(.92,1);
+      lines(title,243+lift,52,i===1?L:W,2);
+      g.restore();
+      lines(line,454,32);
+    }
+  }else if(measured && i===2){
+    podium(rise);
+  }else if(measured && i===3){
+    t(title,181,96,38,L);t("My busiest hour",227,29,38,W);
+    star(446,147+lift,4,L);star(381,189,2,W);
+    drawActivity(rise);
+    t(line,542,54,38,L);t("My busiest month",579,24,38,W);
+  }else if(measured && (i===1 || i===4)){
+    t(label.toUpperCase(),121,18,38,K,true);
+    t(i===1?"I sent…":"One thread.",200,59);
+    box(38,244,464,161,K);t(fmt(Math.round((i===1?r.Prompts:r.Longest)*rise)),366,102,54,L);
+    t(((i===1?r.Prompts:r.Longest)===1?"message":"messages")+(i===1?"":" from me"),462,41);
+    t(i===1?line:"Apparently I had follow-ups.",509,29);
+    t(fmt(r.ActiveDays)+(r.ActiveDays===1?" active day":" active days"),576,23,38,K,true);
+  }else{
+    t(label.toUpperCase(),117,18,38,ink,true);
+    lines(title,183,56,ink,2);
+    cat(205,271+lift,8,ink===W?L:W);
+    star(117,321,4,ink);star(428,398,3,ink);
+    lines(line,489,30,ink);
+  }
+  c.ariaLabel=alt.join(". ");
+}
+$("#prev").onclick = () => draw(i - 1);
+$("#next").onclick = () => draw(i + 1);
+onkeydown = (e) => {
+  if (playing) return;
+  if (e.key == "ArrowLeft") draw(i - 1);
+  if (e.key == "ArrowRight") draw(i + 1);
+};
+c.onpointerdown = (e) => {
+  start = e.clientX;
+  c.setPointerCapture(e.pointerId);
+};
+c.onpointerup = (e) => {
+  if (playing) return;
+  let dx = start - e.clientX;
+  if (Math.abs(dx) > 35) draw(i + Math.sign(dx));
+};
+$("#save").onclick = () => {
+  let a = document.createElement("a");
+  a.download = "Agent-Wrapped-" + r.Year + "-0" + (i + 1) + ".png";
+  a.href = c.toDataURL();
+  a.click();
+};
+draw(0);
+
+// Print one portrait page per card, then restore the selected chapter.
+$("#print").onclick = () => window.print();
+window.onbeforeprint = () => {
+  if (playing) stopMovie(true);
+  const selected = i;
+  const pages = $("#pages");
+  pages.replaceChildren();
+  names.forEach((_, index) => {
+    draw(index);
+    const copy = c.cloneNode(false);
+    copy.getContext("2d").drawImage(c, 0, 0);
+    pages.append(copy);
+  });
+  draw(selected);
+};
+window.onafterprint = () => $("#pages").replaceChildren();
+
+// The same timeline renders previews and recordings without a server.
+const play = $("#play"), video = $("#video"), statusLine = $("#status");
+const counter = new Intl.NumberFormat("en-US", {notation:"compact",maximumFractionDigits:2});
+const duration = 15000;
+const formats = ["video/mp4;codecs=avc1.420028", "video/webm;codecs=vp8", "video/webm"];
+const supported = formats.filter(type => c.captureStream && window.MediaRecorder?.isTypeSupported?.(type));
+let playing = null;
+video.disabled = !supported.length;
+if (video.disabled) statusLine.textContent = "Recording unavailable in this browser. Preview and PNG still work.";
+
+function confetti(p) {
+  for (let k=0;k<44;k++) {
+    const x = (k*137+35*Math.sin(k+p*6)+540)%540;
+    const y = ((k*93+p*570)%605);
+    if (y<75 || y>585 || (x>30 && x<510)) continue;
+    g.save();
+    g.translate(x,y);
+    g.rotate(k+p*9);
+    box(-3,-6,6,12,[P,V,"#f03789","#6543fc"][k%4]);
+    g.restore();
+  }
+}
+
+function frame(ms) {
+  // Reserve the closing two seconds for the invitation.
+  const length = 13000 / names.length;
+  const index = Math.floor(ms / length);
+  const phase = (ms % length) / length;
+  if (ms < 13000) {
+    draw(Math.min(index,names.length-1),phase);
+    if (index===1 || index===names.length-2) confetti(phase);
+    // Brief wipe into each new chapter.
+    if (index && phase < .09) box(0,70,540*(1-ease(phase/.09)),537,K);
+  } else {
+    alt = [];
+    const p = (ms-13000)/2000;
+    box(0,0,540,675,L);
+    t(">_ AGENT WRAPPED"+(r.Demo?"  /  DEMO":""),48,17,38,K,true);
+    box(38,68,464,2,K);
+    t(r.Year==="AI"?"That was my year.":"That was my "+r.Year+".",155,48);
+    t("What’s yours?",230,68);
+    cat(198,267+25*(1-ease(p*4))+6*Math.sin(p*9),10,W);
+    star(100,338,4,K);
+    star(440,389,3,K);
+    box(38,506,464,80,K);
+    t("github.com/timasin/agent-wrapped",557,30,65,L,true);
+    box(38,608,464,2,K);
+    t(r.Coverage,650,16);
+    confetti(p);
+  }
+  box(0,0,540*ms/duration,5,"#f03789");
+}
+
+function finish(job, message) {
+  if (job.stream) job.stream.getTracks().forEach(track=>track.stop());
+  if (playing!==job) return;
+  playing=null;
+  document.querySelectorAll("button").forEach(b=>b.disabled=false);
+  video.disabled=!supported.length;
+  play.textContent="Replay 15s";
+  statusLine.textContent=message;
+  draw(job.selected);
+}
+
+function stopMovie(cancelled=false) {
+  const job=playing;
+  if (!job) return;
+  cancelAnimationFrame(job.id);
+  job.cancelled=cancelled;
+  if (job.recorder?.state==="recording") job.recorder.stop();
+  if (cancelled || !job.recorder) finish(job,cancelled?"Stopped.":"");
+}
+
+function startMovie(record) {
+  if (playing) return;
+  const job={selected:i};
+  playing=job;
+  document.querySelectorAll("button").forEach(b=>b.disabled=b!==play);
+  play.textContent=record?"Cancel":"Stop";
+  statusLine.textContent=record?"Recording locally. Keep this tab visible.":"Playing recap";
+  try {
+    frame(0);
+    if (record) {
+      job.stream=c.captureStream(30);
+      const chunks=[];
+      for (const mimeType of supported) {
+        try {
+          job.recorder=new MediaRecorder(job.stream,{mimeType,videoBitsPerSecond:6000000});
+          job.recorder.start();
+          break;
+        } catch { job.recorder=null; }
+      }
+      const recorder=job.recorder;
+      if (!recorder) throw Error("No recorder");
+      recorder.ondataavailable=e=>{if(e.data.size) chunks.push(e.data)};
+      recorder.onerror=()=>{cancelAnimationFrame(job.id);finish(job,"Video recording failed. Try another browser.")};
+      recorder.onstop=()=>{
+        if (job.cancelled || playing!==job) return;
+        if (!chunks.length) return finish(job,"No video captured. Try another browser.");
+        const ext=recorder.mimeType.includes("mp4")?"mp4":"webm";
+        const a=document.createElement("a");
+        a.href=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType}));
+        a.download="Agent-Wrapped-"+r.Year+"."+ext;
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+        finish(job,"Video ready · "+ext.toUpperCase());
+      };
+    }
+    const start=performance.now();
+    function tick(now) {
+      if (playing!==job) return;
+      const elapsed=Math.max(0,now-start);
+      if (elapsed>=duration) return stopMovie();
+      frame(elapsed);
+      if (record) play.textContent="Cancel · "+Math.ceil((duration-elapsed)/1000)+"s";
+      job.id=requestAnimationFrame(tick);
+    }
+    job.id=requestAnimationFrame(tick);
+  } catch {
+    finish(job,"Video unavailable. Try another browser.");
+  }
+}
+play.onclick=()=>playing?stopMovie(true):startMovie(false);
+video.onclick=()=>startMovie(true);
+document.addEventListener("visibilitychange",()=>{
+  if (document.hidden && playing) {
+    stopMovie(true);
+    statusLine.textContent="Stopped while the tab was hidden. Keep it visible to finish.";
+  }
 });
 </script></html>

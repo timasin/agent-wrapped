@@ -94,7 +94,10 @@ def summarize(files, year, zone):
     months = Counter()
     for day, count in days.items():
         months[day.month] += count
-    return dict(year=year, zone=str(zone), sources=dict(sources), chats=len(threads),
+    daily = [0] * 366
+    for day, count in days.items():
+        daily[day.timetuple().tm_yday - 1] = count
+    return dict(daily=daily, themes=themes.most_common(3), year=year, zone=str(zone), sources=dict(sources), chats=len(threads),
                 prompts=sum(days.values()), days=len(days), longest=max(threads.values()),
                 peak_hour=min(hours, key=lambda h: (-hours[h], h)),
                 month=min(months, key=lambda m: (-months[m], m)),
@@ -106,12 +109,22 @@ def cards(s):
     hour = s["peak_hour"]
     reason = (f'{s["matches"]:,} prompts matched this style by keyword.' if s["matches"]
               else f'{s["longest"]:,} messages in my longest thread.')
+    goal = {
+        "Wordsmith": ("Hit send.", "Give my first draft a fighting chance."),
+        "Planner": ("Go off script.", "Leave room on the itinerary for a wrong turn."),
+        "Decision maker": ("Pick one.", "Close the comparison table before adding option four."),
+        "Curious mind": ("Teach it back.", "Explain one rabbit hole to a friend."),
+        "Maker": ("Ship the thing.", "Take a small idea all the way to done."),
+        "Deep diver": ("Come up for air.", "Turn my longest thread into one small experiment."),
+        "Explorer": ("Stay curious.", "Ask a question outside my usual orbit."),
+    }[s["persona"]]
     return [
-        ["My year in AI", f'{s["prompts"]:,}', f'My messages across {s["chats"]:,} chats.'],
-        ["My rhythm", f'{s["days"]:,} days', f'{calendar.month_name[s["month"]]} was my busiest month.'],
-        ["Peak prompt hour", f'{hour % 12 or 12} {"PM" if hour >= 12 else "AM"}', f'My most active hour ({s["zone"]}).'],
-        ["One more question", f'{s["longest"]:,}', 'My messages in a single conversation.'],
+        ["My messages", f'{s["prompts"]:,}', 'Across one conversation.' if s['chats']==1 else f'Across {s["chats"]:,} conversations.'],
+        ["Prompt podium", "My prompt mix", "English keyword matches. A message can match several."],
+        ["My rhythm", f'{hour % 12 or 12} {"PM" if hour >= 12 else "AM"}', calendar.month_name[s["month"]]],
+        ["Chat records", f'{s["longest"]:,}', "My messages in one conversation."],
         ["My chat personality", s["persona"], reason],
+        [f'My {s["year"] + 1} resolution', *goal],
     ]
 
 
@@ -123,6 +136,9 @@ def main():
     parser.add_argument("--highlights", help="JSON array of 3 to 5 [label, headline, line] cards")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
+    if args.year is not None and not 1 <= args.year <= 9999:
+        parser.error("Choose a calendar year")
+    report = dict(Year=args.year or "AI")
     if args.highlights:
         if args.files:
             parser.error("Choose highlights or exports")
@@ -136,11 +152,13 @@ def main():
         if not args.files or not args.year:
             parser.error("Supply a year and conversation files")
         s = summarize(args.files, args.year, ZoneInfo(args.zone))
-        print(json.dumps(s))
+        print(json.dumps({k:v for k,v in s.items() if k != "daily"}))
+        report.update(Daily=s["daily"], ActiveDays=s["days"], Themes=s["themes"],
+                      Chats=s["chats"], Prompts=s["prompts"], Longest=s["longest"], Sources=s["sources"], Persona=s["persona"])
         deck = cards(s)
         coverage = f'{args.year}  /  {" + ".join(sorted(s["sources"]))}  /  Export sample'
     template = Path(__file__).with_name("cards.html").read_text(encoding="utf-8")
-    payload = json.dumps([coverage, deck]).replace("<", r"\u003c")
+    payload = json.dumps(dict(report, Coverage=coverage, Deck=deck)).replace("<", r"\u003c")
     with open(args.out, "x", encoding="utf-8") as out:
         out.write(template.replace("/*DATA*/", payload))
 
