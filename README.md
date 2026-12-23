@@ -2,7 +2,7 @@
 
 Turn your Claude Code and Codex session history into up to seven shareable cards. See how many tokens you used, when you coded most and which developer personality fits your habits.
 
-**You can install it at the end of the year.** Agent Wrapped reads logs your coding agents already saved on this machine. It runs offline, without an API key, account or LLM.
+**You can install it at the end of the year.** Agent Wrapped reads logs your coding agents already saved on your local machine. It runs offline, without an API key, account or LLM.
 
 ## Download and run
 
