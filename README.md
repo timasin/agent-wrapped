@@ -171,7 +171,7 @@ Only recognized built-in names appear in reports. MCP and unrecognized tools com
 
 ### Developer personality
 
-The developer type card shows the strongest matching pattern, a measured reason and up to two other qualifying traits. Use `-format json` for `Name`, `Why`, `Traits` and `ToolCalls`. Scores rise linearly from each threshold to its strong signal, then cap out. Ties follow table order. These are playful local heuristics, not population rankings.
+The developer type card shows the strongest matching pattern, a measured reason and up to two other qualifying traits. Use `-format json` for `Name`, `Why`, `Traits` and `ToolCalls`. Scores rise linearly from 40% of the pattern’s weight at the threshold to 100% at the strong signal. Timing, session habits and agent mix have weight 1. Token volume and output share have weight 0.70, tool use 0.50, and cache and context patterns 0.45. Ties follow table order. These are playful local heuristics, not population rankings.
 
 | Personality | Pattern | Threshold → strong signal |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ The developer type card shows the strongest matching pattern, a measured reason 
 | December Convert | All recorded tokens in December | 1 → 15 active days |
 | AI Polygamist | Token share of the less used agent | 25% → 50% |
 | Cache Whisperer | Cache reads as a share of all input | 80% → 99% |
-| Context Hoarder | Input tokens per output token, including cached input | 30 → 120 |
+| Context Hoarder | New input tokens (uncached input + cache writes) per output token | 30 → 120 |
 | Output Factory | Output share of total tokens | 40% → 85% |
 | Tab Collector | Sessions per active day over at least 3 active days | 5 → 12 |
 | Deep Diver | Sessions spanning at least an hour, averaging up to 2 sessions per active day over at least 3 days | 50% → 95% |
@@ -191,6 +191,12 @@ The developer type card shows the strongest matching pattern, a measured reason 
 | Marathon Coder | Sessions spanning at least 6 hours | 2 → 8 |
 | Consistency Machine | Active days | 250 → 365 |
 | Serial Starter | Sessions under 15 minutes with at least two events, out of 500+ sessions | 50% → 100% |
+| Terminal Pilot | Bash, shell, shell_command or exec_command | 50% → 90% |
+| Code Detective | Read, Grep or Glob | 50% → 90% |
+| Patch Artist | Edit, MultiEdit, Write or apply_patch | 50% → 90% |
+| Agent Conductor | Agent, Task or spawn_agent | 50% → 90% |
+
+Tool patterns require at least 20 recorded calls. The percentage is the share of the single most-used tool. Cache reads still count toward total tokens. Each personality has a pixel badge, five possible captions and a resolution. The same report always selects the same wording. Different reports can share a caption.
 
 The first 12 patterns require 10 usage events. When no threshold is met, reports with 10+ events check for Tab Collector at 3 sessions per active day, then Consistency Machine at 150 active days. Explorer marks limited or inconclusive evidence. These labels describe the available logs. December activity alone cannot establish when someone first used an agent.
 

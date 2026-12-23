@@ -112,7 +112,7 @@ func show(r Report, open, demo bool, cost, savings int) error {
 		return err
 	}
 	html := string(page)
-	for _, file := range []string{"styles.css", "app.js", "video.js"} {
+	for _, file := range []string{"styles.css", "personas.js", "app.js", "video.js"} {
 		b, err := assets.ReadFile("web/" + file)
 		if err != nil {
 			return err

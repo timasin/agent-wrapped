@@ -10,6 +10,14 @@ type Persona struct {
 	Traits    []string
 }
 
+// Exact built-in labels only. Private tool identifiers never reach this map.
+var toolPersonas = map[string]string{
+	"Bash": "Terminal Pilot", "shell": "Terminal Pilot", "shell_command": "Terminal Pilot", "exec_command": "Terminal Pilot",
+	"Grep": "Code Detective", "Glob": "Code Detective", "Read": "Code Detective",
+	"Edit": "Patch Artist", "MultiEdit": "Patch Artist", "apply_patch": "Patch Artist", "Write": "Patch Artist",
+	"Task": "Agent Conductor", "Agent": "Agent Conductor", "spawn_agent": "Agent Conductor",
+}
+
 type match struct {
 	name, why string
 	score     float64
@@ -21,7 +29,18 @@ func profile(r Report) Persona {
 	var matches []match
 	add := func(name, why string, value, threshold, strong float64) {
 		if value >= threshold {
-			matches = append(matches, match{name, why, min(1, (value-threshold)/(strong-threshold))})
+			// Give a qualifying habit a head start over infrastructure effects.
+			strength := min(1, (value-threshold)/(strong-threshold))
+			weight := 1.0
+			switch name {
+			case "Cache Whisperer", "Context Hoarder":
+				weight = .45
+			case "Token Billionaire", "Output Factory":
+				weight = .70
+			case "Terminal Pilot", "Code Detective", "Patch Artist", "Agent Conductor":
+				weight = .50
+			}
+			matches = append(matches, match{name, why, weight * (.4 + .6*strength)})
 		}
 	}
 	events := float64(max(1, r.Events))
@@ -71,8 +90,8 @@ func profile(r Report) Persona {
 			percent("Cache Whisperer", "of input from cache", float64(r.CacheReads)/inputs, .8, .99)
 		}
 		if r.Output > 0 {
-			ratio := inputs / float64(r.Output)
-			add("Context Hoarder", fmt.Sprintf("%.0f input tokens per output token", ratio), ratio, 30, 120)
+			ratio := float64(r.Input+r.CacheWrites) / float64(r.Output)
+			add("Context Hoarder", fmt.Sprintf("%.0f new input tokens per output token", ratio), ratio, 30, 120)
 		}
 		percent("Output Factory", "of tokens were output", float64(r.Output)/total, .4, .85)
 		if r.ActiveDays >= 3 {
@@ -88,6 +107,9 @@ func profile(r Report) Persona {
 	add("Consistency Machine", fmt.Sprintf("%d active days", r.ActiveDays), float64(r.ActiveDays), 250, 365)
 	if r.Sessions >= 500 {
 		percent("Serial Starter", "of sessions under 15 min", float64(r.ShortSessions)/sessions, .5, 1)
+	}
+	if name := toolPersonas[r.MostUsedTool]; name != "" && r.ToolCalls >= 20 {
+		percent(name, "of calls used "+r.MostUsedTool, float64(r.MostUsedToolCount)/float64(r.ToolCalls), .5, .9)
 	}
 	if len(matches) == 0 {
 		if r.Events < 10 {

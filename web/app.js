@@ -7,6 +7,7 @@ const $ = (s) => document.querySelector(s),
   P = "#ff9271",
   W = "#fff7e8";
 const fmt = (n) => n.toLocaleString("en-US");
+const copyStyle = selectCopy(r);
 const total = r.Input + r.Output + r.CacheReads + r.CacheWrites;
 const peak = (a) => a.indexOf(Math.max(...a));
 const hour = peak(r.Hours);
@@ -62,7 +63,13 @@ function cat(x, y, u, col) {
   box(x - u, y + 9 * u, 16 * u, 8 * u, K);
   box(x, y + 10 * u, 14 * u, 7 * u, V);
   box(x - 3 * u, y + 17 * u, 20 * u, u, K);
-  t(">_", y + 15 * u, u * 4, x + 4.5 * u, K, true);
+  // A different pixel-art laptop sticker for each personality.
+  const pixel = u * .82;
+  copyStyle.pixels.forEach((bits, row) => {
+    for (let col=0; col<7; col++) {
+      if (bits & (64 >> col)) box(x+4.1*u+col*pixel, y+10.6*u+row*pixel, pixel+.25, pixel+.25, K);
+    }
+  });
 }
 function drawActivity(progress) {
   const high = Math.max(1, ...r.Daily);
@@ -250,11 +257,11 @@ function draw(j, phase = null) {
         541,
         36,
       );
-      t("I still type “please” in the terminal.", 579, 24);
+      t(copyStyle.intro, 579, 24);
       break;
     case 1:
-      t(total >= 1e9 ? "Finally, I’m in the" : "My agents had", 137, 49);
-      t(total >= 1e9 ? "billionaire club." : "a lot to say.", 194, 52);
+      t(total >= 1e9 ? "Finally, I’m in the" : copyStyle.tokenTitle[0], 137, 49);
+      t(total >= 1e9 ? "billionaire club." : copyStyle.tokenTitle[1], 194, 52);
       box(38, 233, 464, 200, K);
       t(progress === 1 ? r.TotalLabel : counter.format(total * rise), 334, 71, 55, L);
       t("TOKENS CONSUMED", 392, 19, 59, W, true);
@@ -275,9 +282,9 @@ function draw(j, phase = null) {
       star(366, 111, 2, W);
       t("My busiest hour.", 252, 37, 38, W);
       t(
-        hour < 6 || hour >= 22
-          ? "Apparently, I work the night shift."
-          : "My calendar calls this focus time.",
+        hour < 5 || hour >= 22
+          ? copyStyle.nighttime
+          : copyStyle.daytime,
         291,
         24,
         38,
@@ -289,7 +296,7 @@ function draw(j, phase = null) {
       break;
     case 3:
       const count = r.MaxEvents;
-      t(r.Demo ? "“One more try.”" : "One session.", 149, 66);
+      t(r.Demo ? "“One more try.”" : copyStyle.records, 149, 66);
       t(fmt(Math.round(count * rise)), 337, Math.min(218, 438 / fmt(count).length), 27);
       const blocks = Math.min(count, 48);
       for (let n = 0; n < Math.floor(blocks * rise); n++)
@@ -326,27 +333,8 @@ function draw(j, phase = null) {
         : "Unavailable");
       break;
     case 4:
-      const captions = {
-        "Midnight Operator": ["My bedtime is", "“after this build.”"],
-        "Weekend Warrior": ["Saturday plans?", "Ship something."],
-        "Token Billionaire": ["A billion tokens.", "Still no yacht."],
-        "Tab Collector": ["One more tab", "should do it."],
-        "Marathon Coder": ["Five more minutes.", "Six hours ago."],
-        "Consistency Machine": ["Same time", "tomorrow."],
-        "Cache Whisperer": ["I’ve said this", "before."],
-        "Early Bird": ["First commit.", "Then coffee."],
-        "Sprint Specialist": ["A whole season", "in one sprint."],
-        "AI Polygamist": ["My other agent", "knows about us."],
-        "Corporate Coder": ["Even my bots", "clock out."],
-        "Context Hoarder": ["Here’s the repo.", "Move that button."],
-        "Output Factory": ["I ask for a line.", "I get a novel."],
-        "Serial Starter": ["New folder.", "New me."],
-        "Deep Diver": ["Headphones on.", "World off."],
-        "December Convert": ["Late to the party.", "Brought a laptop."],
-        Explorer: ["Just looking.", "For now."],
-      };
       const [first, second] = r.Name.split(" ");
-      const [line, punch] = captions[r.Name];
+      const [line, punch] = copyStyle.caption;
       const a = second ? "The " + first : "The Code",
         b = second || first;
       t("MY DEVELOPER TYPE", 112, 17, 38, K, true);
@@ -378,9 +366,10 @@ function draw(j, phase = null) {
       break;
     case 5:
       t("My " + (r.Year + 1) + " resolution", 143, 48);
+      const [goal, finishGoal] = copyStyle.goal.split("/");
+      t(goal, 205, 51);
+      t(finishGoal, 263, 56);
       if (r.Savings) {
-        t("Spend less on", 205, 51);
-        t("“try again.”", 263, 56);
         box(38, 300, 464, 175, K);
         t("$" + fmt(r.Savings), 415, 112, 54, L);
         star(449, 344, 4, W);
@@ -393,12 +382,10 @@ function draw(j, phase = null) {
           23,
         );
       } else {
-        t("Make every", 205, 51);
-        t("token count.", 263, 56);
         box(38, 300, 464, 175, K);
         t(r.AverageLabel, 415, 96, 54, L);
         t("Tokens per session this year", 520, 32);
-        t("Next year, shorter prompts. Probably.", 561, 23);
+        t(r.Why, 561, 23);
       }
       break;
   }
