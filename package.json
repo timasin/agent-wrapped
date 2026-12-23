@@ -1,0 +1,9 @@
+{
+  "name": "agent-wrapped",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "bin": {"agent-wrapped": "cli.cjs"},
+  "engines": {"node": ">=18"},
+  "files": ["cli.cjs", "builds.json"]
+}

@@ -4,7 +4,35 @@ Turn your Claude Code and Codex session history into six shareable cards. See ho
 
 **You can install it at the end of the year.** Agent Wrapped reads logs your coding agents already saved on this machine. It runs offline, without an API key, account or LLM.
 
-## Quick start
+## Run with one command
+
+On macOS, Linux or Windows with Node.js 18+ and npm, run this from any directory:
+
+```sh
+npx -y github:timasin/agent-wrapped
+```
+
+Your recap opens in the browser. The first run downloads a checksum-verified native executable for your platform. No Go build, manual clone or API key is required. npm may use Git to resolve the GitHub package.
+
+To try fictional data without reading session logs:
+
+```sh
+npx -y github:timasin/agent-wrapped -demo
+```
+
+### Install and run without Node.js on macOS or Linux
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/timasin/agent-wrapped/main/install.sh | sh
+```
+
+This runs the [installer](install.sh), replaces any previous installation at `~/.local/bin/agent-wrapped` and opens your recap. No sudo or shell configuration changes. Run `~/.local/bin/agent-wrapped` again offline, or just `agent-wrapped` if that directory is on your PATH. Repeat the installer to update.
+
+Both methods support x64 and ARM64. Installation and npm package resolution use the internet. Log processing stays local. The npm launcher caches binaries under `~/.agent-wrapped/`. To uninstall, remove the installed executable or the launcher cache, depending on the method used.
+
+Examples below use `./agent-wrapped` for a local build. Substitute the npx command or installed executable to use the same flags.
+
+### Build from source
 
 Build from source with Git and Go 1.23 or later. These commands use a macOS or Linux shell.
 
