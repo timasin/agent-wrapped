@@ -210,44 +210,59 @@ function draw(j) {
         row(574, "Total tool calls", "84,291");
       } else {
         row(519, "Most tokens in a session", fmt(r.MaxSessionTokens));
-        row(574, "Peak day", r.PeakDay);
+        row(574, "Recorded tool calls", fmt(r.ToolCalls));
       }
       break;
     case 4:
-      const profiles = {
-        "Night Owl": [
-          "The Midnight",
-          "Operator",
-          "My bedtime is",
-          "“after this build.”",
-        ],
-        Explorer: ["The Code", "Explorer", "Just looking.", "For now."],
-        "Steady Builder": ["The Steady", "Builder", "Same time", "tomorrow."],
-        Multitasker: ["The Tab", "Collector", "One more tab", "should do it."],
-        "Focused Builder": [
-          "The Deep",
-          "Diver",
-          "Headphones on.",
-          "World off.",
-        ],
+      const captions = {
+        "Midnight Operator": ["My bedtime is", "“after this build.”"],
+        "Weekend Warrior": ["Saturday plans?", "Ship something."],
+        "Token Billionaire": ["Three commas.", "Still counting."],
+        "Tab Collector": ["One more tab", "should do it."],
+        "Marathon Coder": ["Five more minutes.", "Six hours ago."],
+        "Consistency Machine": ["Same time", "tomorrow."],
+        "Cache Whisperer": ["I’ve said this", "before."],
+        "Early Bird": ["First commit.", "Then coffee."],
+        "Sprint Specialist": ["A whole season", "in one sprint."],
+        "AI Polygamist": ["My other agent", "knows about us."],
+        "Corporate Coder": ["Even my bots", "clock out."],
+        "Context Hoarder": ["Here’s the repo.", "Move that button."],
+        "Output Factory": ["I ask for a line.", "I get a novel."],
+        "Serial Starter": ["New folder.", "New me."],
+        "Deep Diver": ["Headphones on.", "World off."],
+        "December Convert": ["Late to the party.", "Brought a laptop."],
+        Explorer: ["Just looking.", "For now."],
       };
-      const [a, b, line, punch] = profiles[r.Name];
+      const [first, second] = r.Name.split(" ");
+      const [line, punch] = captions[r.Name];
+      const a = second ? "The " + first : "The Code",
+        b = second || first;
       t("MY DEVELOPER TYPE", 112, 17, 38, K, true);
       t(a, 181, 65);
-      t(b, 251, Math.min(72, 550 / b.length));
+      t(b, 251, Math.min(72, 500 / b.length));
       cat(344, 202, 9, L);
       star(472, 175, 3, K);
-      t(line, 319, 26);
-      t(punch, 351, 26);
-      if (r.Demo) {
-        row(452, "Favourite model", "Claude Opus");
-        row(511, "Favourite tool", "AWS");
-        row(570, "Most used tool", "Bash");
-      } else {
-        row(452, "Top agent by tokens", topAgent);
-        row(511, "Active days", fmt(r.ActiveDays));
-        row(570, "Usage events", fmt(r.Events));
-      }
+
+      g.font = "bold 24px Arial";
+      g.letterSpacing = "-1px";
+      const captionSize = Math.min(
+        24,
+        (24 * 285) /
+          Math.max(g.measureText(line).width, g.measureText(punch).width),
+      );
+      t(line, 319, captionSize);
+      t(punch, 351, captionSize);
+      t(r.Why, 441, 25);
+      row(
+        511,
+        r.Traits?.[0] ? "Also" : "Top agent by tokens",
+        r.Traits?.[0] || topAgent,
+      );
+      row(
+        570,
+        r.Traits?.[1] ? "Also" : "Active days",
+        r.Traits?.[1] || fmt(r.ActiveDays),
+      );
       break;
     case 5:
       t("My " + (r.Year + 1) + " resolution", 143, 48);

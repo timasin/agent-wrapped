@@ -51,3 +51,29 @@ func TestSessionRecords(t *testing.T) {
 		t.Fatal(tr.Report)
 	}
 }
+
+func TestToolCalls(t *testing.T) {
+	tr := New(2026)
+	claude := `{"timestamp":"2026-03-01T00:00:00Z","type":"assistant","message":{"content":[{"type":"tool_use","id":"a"},{"type":"tool_use","id":"b"},{"type":"tool_result"}]}}` + "\n"
+	codex := `{"timestamp":"2026-03-01T00:00:00Z","type":"response_item","payload":{"type":"function_call","call_id":"c"}}` + "\n"
+	if err := tr.scan(strings.NewReader(claude+claude), "Claude Code", "x"); err != nil {
+		t.Fatal(err)
+	}
+	if err := tr.scan(strings.NewReader(codex+codex+strings.Replace(codex, "function_call", "function_call_output", 1)+strings.Replace(codex, "2026", "2025", 1)+strings.NewReplacer("function_call", "custom_tool_call", `"c"`, `"d"`).Replace(codex)), "Codex", "x"); err != nil {
+		t.Fatal(err)
+	}
+	if tr.ToolCalls != 4 || tr.Events != 0 {
+		t.Fatal(tr.Report)
+	}
+}
+
+func TestSessionDurationBuckets(t *testing.T) {
+	tr := New(2026)
+	line := `{"timestamp":"2026-01-03T00:00:00Z","type":"assistant","message":{"usage":{"input_tokens":10}}}` + "\n"
+	if err := tr.scan(strings.NewReader(line+line+strings.Replace(line, "00:00:00", "07:00:00", 1)), "Claude Code", "x"); err != nil {
+		t.Fatal(err)
+	}
+	if tr.ShortSessions != 0 || tr.LongSessions != 1 || tr.DeepSessions != 1 || tr.WeekendEvents != 3 {
+		t.Fatal(tr.Report)
+	}
+}

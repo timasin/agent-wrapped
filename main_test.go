@@ -42,22 +42,40 @@ func TestLocalReports(t *testing.T) {
 		}
 	}
 }
-
-func TestPersonaRules(t *testing.T) {
-	var r Report
-	for _, tc := range []struct {
-		events, night, days, sessions int
-		want                          string
-	}{
-		{9, 9, 1, 1, "Explorer"},
-		{10, 5, 4, 10, "Night Owl"},
-		{200, 20, 150, 161, "Steady Builder"},
-		{100, 25, 10, 30, "Multitasker"},
-		{100, 25, 10, 29, "Focused Builder"},
-	} {
-		r.Events, r.Hours[23], r.ActiveDays, r.Sessions = tc.events, tc.night, tc.days, tc.sessions
-		if name, _ := profile(r); name != tc.want {
-			t.Errorf("got %s, want %s", name, tc.want)
+func TestPersonalities(t *testing.T) {
+	cases := map[string]func(*Report){
+		"Midnight Operator":   func(r *Report) { r.Hours[23] = 80 },
+		"Early Bird":          func(r *Report) { r.Hours[6] = 50 },
+		"Weekend Warrior":     func(r *Report) { r.WeekendEvents = 60 },
+		"Corporate Coder":     func(r *Report) { r.OfficeEvents = 90 },
+		"Sprint Specialist":   func(r *Report) { r.Daily[0] = 80; r.Daily[50] = 20 },
+		"Token Billionaire":   func(r *Report) { r.Input = 1000000000; r.Output = 100000000 },
+		"AI Polygamist":       func(r *Report) { r.Agents = map[string]int64{"Claude Code": 60, "Codex": 40} },
+		"Context Hoarder":     func(r *Report) { r.Output = 1 },
+		"Cache Whisperer":     func(r *Report) { r.CacheReads = 500 },
+		"Consistency Machine": func(r *Report) { r.ActiveDays = 260; r.Sessions = 260 },
+		"Tab Collector":       func(r *Report) { r.Sessions = 60 },
+		"Serial Starter":      func(r *Report) { r.Sessions = 500; r.ShortSessions = 450; r.ActiveDays = 120 },
+		"Deep Diver":          func(r *Report) { r.DeepSessions = 8 },
+		"Output Factory":      func(r *Report) { r.Output = 150 },
+		"December Convert":    func(r *Report) { r.Months[11] = 100 },
+		"Marathon Coder":      func(r *Report) { r.LongSessions = 3 },
+		"Explorer":            func(r *Report) { r.Events = 2 },
+	}
+	for want, setup := range cases {
+		var r Report
+		r.Input = 80
+		r.Output = 20
+		r.ActiveDays = 10
+		r.Sessions = 10
+		r.Events = 100
+		setup(&r)
+		if p := profile(r); p.Name != want || p.Why == "" {
+			t.Errorf("%s: %+v", want, p)
 		}
+	}
+	p := profile(Report{sample(2026)})
+	if p.Name != "Midnight Operator" || len(p.Traits) != 2 {
+		t.Fatal(p)
 	}
 }

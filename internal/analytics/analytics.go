@@ -25,11 +25,13 @@ type Event struct {
 	Timestamp                  string
 	Type, SessionID, RequestID string
 	Message                    struct {
-		ID    string
-		Usage *Usage
+		ID      string
+		Usage   *Usage
+		Content json.RawMessage
 	}
 	Payload struct {
 		Type, ID string
+		CallID   string `json:"call_id"`
 		Info     *struct {
 			Last  *Usage `json:"last_token_usage"`
 			Total *Usage `json:"total_token_usage"`
@@ -38,16 +40,17 @@ type Event struct {
 }
 
 type Report struct {
-	Year, Sessions, ActiveDays, Skipped    int
-	Input, Output, CacheReads, CacheWrites int64
-	Agents                                 map[string]int64
-	Months                                 [12]int64
-	Hours                                  [24]int
-	Events                                 int
-	PeakDay                                string
-	Daily                                  [366]int64
-	MaxEvents, LongestMinutes              int
-	MaxSessionTokens                       int64
+	Year, Sessions, ActiveDays, Skipped                                               int
+	Input, Output, CacheReads, CacheWrites                                            int64
+	Agents                                                                            map[string]int64
+	Months                                                                            [12]int64
+	Hours                                                                             [24]int
+	Events                                                                            int
+	ToolCalls, WeekendEvents, OfficeEvents, ShortSessions, LongSessions, DeepSessions int
+	PeakDay                                                                           string
+	Daily                                                                             [366]int64
+	MaxEvents, LongestMinutes                                                         int
+	MaxSessionTokens                                                                  int64
 }
 
 func (r Report) Tokens() int64 { return r.Input + r.Output + r.CacheReads + r.CacheWrites }
@@ -77,6 +80,12 @@ func (t *Tracker) scan(reader io.Reader, agent, session string) error {
 		if json.Unmarshal(s.Bytes(), &e) != nil {
 			t.Skipped++
 			continue
+		}
+		// Calls may occur without usage or in separate chunks of one message.
+		if e.Type == "assistant" && agent == "Claude Code" || e.Type == "response_item" && agent == "Codex" {
+			if stamp, err := time.Parse(time.RFC3339Nano, e.Timestamp); err == nil && stamp.UTC().Year() == t.Year {
+				t.countCalls(e, agent)
+			}
 		}
 		var u Usage
 		var key string
@@ -135,7 +144,9 @@ func (t *Tracker) scan(reader io.Reader, agent, session string) error {
 		if stats.events == 0 || stamp.After(stats.last) {
 			stats.last = stamp
 		}
+		t.adjustDurations(t.sessions[id], -1)
 		stats.events++
+		t.adjustDurations(stats, 1)
 		stats.tokens += total
 		t.sessions[id] = stats
 		t.MaxEvents = max(t.MaxEvents, stats.events)
@@ -144,6 +155,11 @@ func (t *Tracker) scan(reader io.Reader, agent, session string) error {
 		t.Daily[stamp.YearDay()-1] += total
 		t.Sessions = len(t.sessions)
 		t.Events++
+		if stamp.Weekday() == time.Saturday || stamp.Weekday() == time.Sunday {
+			t.WeekendEvents++
+		} else if stamp.Hour() >= 9 && stamp.Hour() < 17 {
+			t.OfficeEvents++
+		}
 		t.Hours[stamp.Hour()]++
 		t.Input += u.Input
 		t.Output += u.Output
@@ -179,4 +195,49 @@ func (t *Tracker) Load(root, agent string, optional bool) error {
 		defer f.Close()
 		return t.scan(f, agent, path)
 	})
+}
+
+// Replace each session's contribution as its observed time span grows.
+func (t *Tracker) adjustDurations(s sessionStats, delta int) {
+	if s.events < 2 {
+		return
+	}
+	span := s.last.Sub(s.first)
+	if span < 15*time.Minute {
+		t.ShortSessions += delta
+	}
+	if span >= time.Hour {
+		t.DeepSessions += delta
+	}
+	if span >= 6*time.Hour {
+		t.LongSessions += delta
+	}
+}
+
+func (t *Tracker) countCalls(e Event, agent string) {
+	count := func(id string) {
+		if id != "" {
+			key := "tool:" + agent + ":" + id
+			if t.seen[key] {
+				return
+			}
+			t.seen[key] = true
+		}
+		t.ToolCalls++
+	}
+	if agent == "Claude Code" {
+		var blocks []struct{ Type, ID string }
+		if json.Unmarshal(e.Message.Content, &blocks) == nil {
+			for _, block := range blocks {
+				if block.Type == "tool_use" {
+					count(block.ID)
+				}
+			}
+		}
+		return
+	}
+	switch e.Payload.Type {
+	case "function_call", "custom_tool_call":
+		count(e.Payload.CallID)
+	}
 }

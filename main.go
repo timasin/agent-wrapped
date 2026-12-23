@@ -110,11 +110,14 @@ func run() error {
 	case "json":
 		return json.NewEncoder(os.Stdout).Encode(struct {
 			Report
+			Persona
 			TotalTokens int64
-		}{r, r.Tokens()})
+		}{r, profile(r), r.Tokens()})
 	case "svg":
 		return template.Must(template.New("card").Funcs(template.FuncMap{"num": number}).Parse(card)).Execute(os.Stdout, r)
 	case "text":
+		p := profile(r)
+		fmt.Printf("%s · %s · %d recorded tool calls\n", p.Name, p.Why, r.ToolCalls)
 		fmt.Printf("AGENT WRAPPED / %d UTC\n%s tokens · %d sessions · %d active days · peak %s\n", r.Year, number(r.Tokens()), r.Sessions, r.ActiveDays, r.PeakDay)
 		fmt.Printf("Uncached input %s | Output %s | Cache reads %s | Cache writes %s\n", number(r.Input), number(r.Output), number(r.CacheReads), number(r.CacheWrites))
 		for _, a := range []string{"Claude Code", "Codex"} {

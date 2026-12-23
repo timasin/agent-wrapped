@@ -17,7 +17,7 @@ go build -o agent-wrapped .
 
 The last command opens your recap in your default browser. The compiled executable runs without Go or third-party packages. On Windows, build with `go build -o agent-wrapped.exe .` and run `.\agent-wrapped.exe`.
 
-**Preview without reading your files** with `./agent-wrapped -demo`. The demo uses fictional data. Its loop counts, favourite tools, model names and session costs are illustrative.
+**Preview without reading your files** with `./agent-wrapped -demo`. The demo uses fictional data. Its loop counts, tool totals and session costs are illustrative.
 
 ## How much of my year does it cover?
 
@@ -90,17 +90,36 @@ The CLI does not fetch prices or calculate a bill. By default, the cards show ou
 ./agent-wrapped -year 2026 -cost-usd 4827 -savings-usd 1240
 ```
 
+### Recorded tool calls
+
+Card 4, text and JSON count Claude Code assistant `tool_use` blocks and Codex `response_item` entries of type `function_call` or `custom_tool_call`. The scanner checks their UTC timestamps independently of token events. Results are excluded. Repeated call IDs within each agent count once. Missing IDs can lead to overcounting.
+
+These are requests, including ones that may fail or be denied. Zero means no supported calls were observed. Tool names, arguments and commands are excluded from reports. You still need at least one usage event to generate a report.
+
 ### Developer personality
 
-The first matching rule wins. The labels describe usage patterns, not productivity.
+Card 5 shows the strongest matching pattern, a measured reason and up to two other qualifying traits. Use `-format json` for `Name`, `Why`, `Traits` and `ToolCalls`. Scores rise linearly from each threshold to its strong signal, then cap out. Ties follow table order. These are playful local heuristics, not population rankings.
 
-| Personality | Rule |
-| --- | --- |
-| Explorer | Fewer than 10 usage events |
-| Night Owl | At least half of events between 22:00 and 05:59 UTC |
-| Steady Builder | At least 150 active days |
-| Multitasker | At least three sessions per active day on average |
-| Focused Builder | All other cases |
+| Personality | Pattern | Threshold → strong signal |
+| --- | --- | --- |
+| Midnight Operator | Events from 22:00 to before 05:00 UTC | 40% → 85% |
+| Weekend Warrior | Saturday or Sunday events | 45% → 90% |
+| Early Bird | Events from 05:00 to before 09:00 UTC | 40% → 85% |
+| Corporate Coder | Weekday events from 09:00 to before 17:00 UTC | 80% → 100% |
+| Sprint Specialist | Tokens in the busiest rolling 30 days, with activity spanning over 30 calendar days | 50% → 95% |
+| December Convert | All recorded tokens in December | 1 → 15 active days |
+| AI Polygamist | Token share of the less used agent | 25% → 50% |
+| Cache Whisperer | Cache reads as a share of all input | 80% → 99% |
+| Context Hoarder | Input tokens per output token, including cached input | 30 → 120 |
+| Output Factory | Output share of total tokens | 40% → 85% |
+| Tab Collector | Sessions per active day over at least 3 active days | 5 → 12 |
+| Deep Diver | Sessions spanning at least an hour, averaging up to 2 sessions per active day over at least 3 days | 50% → 95% |
+| Token Billionaire | Recorded tokens | 1 billion → 3 billion |
+| Marathon Coder | Sessions spanning at least 6 hours | 2 → 8 |
+| Consistency Machine | Active days | 250 → 365 |
+| Serial Starter | Sessions under 15 minutes with at least two events, out of 500+ sessions | 50% → 100% |
+
+The first 12 patterns require 10 usage events. When no threshold is met, reports with 10+ events check for Tab Collector at 3 sessions per active day, then Consistency Machine at 150 active days. Explorer marks limited or inconclusive evidence. These labels describe the available logs. December activity alone cannot establish when someone first used an agent.
 
 ## Troubleshooting
 

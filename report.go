@@ -17,7 +17,7 @@ import (
 var assets embed.FS
 
 func sample(year int) analytics.Report {
-	r := analytics.Report{Year: year, Sessions: 1847, Agents: map[string]int64{}, Hours: [24]int{950, 1800, 900, 450, 230, 130, 45, 80, 120, 350, 240, 350, 150, 240, 260, 280, 300, 330, 240, 150, 160, 300, 700, 860}, LongestMinutes: 462, MaxEvents: 47, MaxSessionTokens: 45000000}
+	r := analytics.Report{Year: year, ToolCalls: 84291, Sessions: 1847, Agents: map[string]int64{}, Hours: [24]int{950, 1800, 900, 450, 230, 130, 45, 80, 120, 350, 240, 350, 150, 240, 260, 280, 300, 330, 240, 150, 160, 300, 700, 860}, LongestMinutes: 462, MaxEvents: 47, MaxSessionTokens: 45000000}
 	for _, n := range r.Hours {
 		r.Events += n
 	}
@@ -55,43 +55,22 @@ func sample(year int) analytics.Report {
 	r.CacheWrites = total / 10
 	r.Output = total / 8
 	r.Input -= r.CacheReads + r.CacheWrites + r.Output
-	r.Agents["Claude Code"] = total * 3 / 5
-	r.Agents["Codex"] = total * 2 / 5
+	r.Agents["Claude Code"] = total * 7 / 10
+	r.Agents["Codex"] = total * 3 / 10
 	return r
-}
-
-func profile(r Report) (string, string) {
-	var night int
-	for h, v := range r.Hours {
-		if h >= 22 || h < 6 {
-			night += v
-		}
-	}
-	switch {
-	case r.Events < 10:
-		return "Explorer", "Fewer than 10 usage events were recorded."
-	case night*2 >= r.Events:
-		return "Night Owl", "At least half your usage events fell between 22:00 and 06:00 UTC."
-	case r.ActiveDays >= 150:
-		return "Steady Builder", "You worked with coding agents on at least 150 days."
-	case r.Sessions >= 3*r.ActiveDays:
-		return "Multitasker", "You averaged at least three sessions per active day."
-	default:
-		return "Focused Builder", "You averaged fewer than three sessions per active day."
-	}
 }
 
 func show(r Report, open, demo bool, cost, savings int) error {
 	if demo {
 		cost, savings = 4827, 1240
 	}
-	name, why := profile(r)
+	persona := profile(r)
 	data, err := json.Marshal(struct {
 		Report
-		Name, Why     string
+		Persona
 		Demo          bool
 		Cost, Savings int
-	}{r, name, why, demo, cost, savings})
+	}{r, persona, demo, cost, savings})
 	if err != nil {
 		return err
 	}
