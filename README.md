@@ -24,9 +24,28 @@ The skill returns cards in the chat. Where Python and file downloads are availab
 - **Print / Save PDF** gives you a carousel with one page per card.
 - **Play recap** previews the animation. **Save video** records it as MP4 or WebM in supported browsers. Keep the tab visible for the full replay. Each card gets three seconds, so six cards run 18 seconds and seven run 21.
 
-Highlights have a cover and up to five story cards. Export-based replays add measured activity and rankings. Review the cards before sharing. Skill availability and tools vary by account and workspace.
+Highlights have a cover, up to five story cards and an optional rhythm card. Export-based replays add measured activity and rankings. Review the cards before sharing. Skill availability and tools vary by account and workspace.
 
 **No Skills menu?** Paste the prompt above in a regular chat for a text recap. The bundled export calculator and replay require the skill.
+
+### Early Bird or Midnight Hacker?
+
+Your **My rhythm** card shows when you chat most. Your chat style gets its own card, so you can be both an Early Bird and a Wordsmith.
+
+![Examples of Midnight Hacker, Lunch Break Thinker, Early Bird and Afternoon Architect cards](docs/chat-rhythm.png)
+
+*Fictional examples. Exports count your own messages by local hour. Highlights use available message times from at least two local dates. If those are missing, you can share your usual time for a self-reported card or skip it.*
+
+| Busiest local hour | Personality |
+| --- | --- |
+| 10 PM to before 5 AM | Midnight Hacker |
+| 5 AM to before 9 AM | Early Bird |
+| 9 AM to before noon | Morning Maestro |
+| Noon to before 2 PM | Lunch Break Thinker |
+| 2 PM to before 6 PM | Afternoon Architect |
+| 6 PM to before 10 PM | Evening Explorer |
+
+Tied peak hours in different bands earn **Split Shift**. The rhythm card brings a full highlights replay to seven cards.
 
 ### Want numbers?
 

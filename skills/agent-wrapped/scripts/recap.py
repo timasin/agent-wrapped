@@ -57,6 +57,31 @@ def timestamp(value, zone):
     return dt.astimezone(zone) if dt.tzinfo else dt.replace(tzinfo=timezone.utc).astimezone(zone)
 
 
+# Boundaries are local hours. The night window wraps around midnight.
+RHYTHMS = (
+    (5, "Midnight Hacker", "My bedtime has a follow-up question."),
+    (9, "Early Bird", "My first draft beats the alarm."),
+    (12, "Morning Maestro", "Coffee in one hand, questions in the other."),
+    (14, "Lunch Break Thinker", "A sandwich and a side of rabbit holes."),
+    (18, "Afternoon Architect", "I turn the afternoon slump into a brainstorm."),
+    (22, "Evening Explorer", "Dinner is over. The questions are just getting started."),
+    (24, "Midnight Hacker", "My bedtime has a follow-up question."),
+)
+
+
+def rhythm(hours):
+    peak = max(hours.values())
+    tied = sorted(h for h, n in hours.items() if n == peak)
+    styles = {next((name, joke) for end, name, joke in RHYTHMS if h < end)
+              for h in tied}
+    name, joke = (next(iter(styles)) if len(styles) == 1 else
+                  ("Split Shift", "My curiosity works more than one shift."))
+    labels = [f'{h % 12 or 12} {"PM" if h >= 12 else "AM"}' for h in tied]
+    label = " & ".join(labels) if len(labels) <= 2 else f"{len(labels)} hours tied"
+    return dict(time_persona=name, time_caption=joke, peak_label=label,
+                peak_hour=tied[0] if len(tied) == 1 else None, peak_hours=tied)
+
+
 def summarize(files, year, zone):
     days, hours, sources, themes, threads = (Counter() for _ in range(5))
     seen = set()
@@ -99,14 +124,13 @@ def summarize(files, year, zone):
         daily[day.timetuple().tm_yday - 1] = count
     return dict(daily=daily, themes=themes.most_common(3), year=year, zone=str(zone), sources=dict(sources), chats=len(threads),
                 prompts=sum(days.values()), days=len(days), longest=max(threads.values()),
-                peak_hour=min(hours, key=lambda h: (-hours[h], h)),
+                **rhythm(hours),
                 month=min(months, key=lambda m: (-months[m], m)),
                 persona=kind, matches=hits, skipped=skipped)
 
 
 def cards(s):
     import calendar
-    hour = s["peak_hour"]
     reason = (f'{s["matches"]:,} prompts matched this style by keyword.' if s["matches"]
               else f'{s["longest"]:,} messages in my longest thread.')
     goal = {
@@ -121,7 +145,7 @@ def cards(s):
     return [
         ["My messages", f'{s["prompts"]:,}', 'Across one conversation.' if s['chats']==1 else f'Across {s["chats"]:,} conversations.'],
         ["Prompt podium", "My prompt mix", "English keyword matches. A message can match several."],
-        ["My rhythm", f'{hour % 12 or 12} {"PM" if hour >= 12 else "AM"}', calendar.month_name[s["month"]]],
+        ["My rhythm", s["time_persona"], calendar.month_name[s["month"]]],
         ["Chat records", f'{s["longest"]:,}', "My messages in one conversation."],
         ["My chat personality", s["persona"], reason],
         [f'My {s["year"] + 1} resolution', *goal],
@@ -134,10 +158,17 @@ def main():
     parser.add_argument("--year", type=int)
     parser.add_argument("--zone", default="UTC")
     parser.add_argument("--highlights", help="JSON array of 3 to 5 [label, headline, line] cards")
+    timing = parser.add_mutually_exclusive_group()
+    timing.add_argument("--hours", nargs="+", type=int, help="Local hour for each sampled user message")
+    timing.add_argument("--usual-hour", type=int, help="User-reported local hour")
+    timing.add_argument("--usual-period", choices=["night", "early", "morning", "lunch", "afternoon", "evening"])
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     if args.year is not None and not 1 <= args.year <= 9999:
         parser.error("Choose a calendar year")
+    sample = args.hours or ([] if args.usual_hour is None else [args.usual_hour])
+    if (sample or args.usual_period) and (not args.highlights or any(h not in range(24) for h in sample)):
+        parser.error("Use local hours 0–23 with highlights only")
     report = dict(Year=args.year or "AI")
     if args.highlights:
         if args.files:
@@ -147,13 +178,27 @@ def main():
                 isinstance(row, list) and len(row) == 3 and all(isinstance(v, str) and
                 0 < len(v) <= limit for v, limit in zip(row, (30, 32, 90))) for row in deck):
             parser.error("Use 3–5 cards with text lengths up to 30, 32 and 90")
+        if sample or args.usual_period:
+            if args.usual_period:
+                periods = ["night", "early", "morning", "lunch", "afternoon", "evening"]
+                index = periods.index(args.usual_period)
+                _, name, caption = RHYTHMS[index]
+                period = ["Late night", "Early morning", "Morning", "Lunch", "Afternoon", "Evening"][index]
+                info = dict(time_persona=name, time_caption=caption, peak_label=period)
+            else:
+                info = rhythm(Counter(sample))
+            source = "Sampled chats" if args.hours else "Self-reported"
+            deck.insert(1, ["My rhythm", info["time_persona"], info["time_caption"]])
+            report.update(Peak=info["peak_label"], TimingSource=source)
+            print(json.dumps(info))
         coverage = "Highlights from selected chats"
     else:
         if not args.files or not args.year:
             parser.error("Supply a year and conversation files")
         s = summarize(args.files, args.year, ZoneInfo(args.zone))
         print(json.dumps({k:v for k,v in s.items() if k != "daily"}))
-        report.update(Daily=s["daily"], ActiveDays=s["days"], Themes=s["themes"],
+        report.update(Peak=s["peak_label"], TimingSource="Peak hour" if s["peak_hour"] is not None else "Tied peak",
+                      TimeCaption=s["time_caption"], Daily=s["daily"], ActiveDays=s["days"], Themes=s["themes"],
                       Chats=s["chats"], Prompts=s["prompts"], Longest=s["longest"], Sources=s["sources"], Persona=s["persona"])
         deck = cards(s)
         coverage = f'{args.year}  /  {" + ".join(sorted(s["sources"]))}  /  Export sample'

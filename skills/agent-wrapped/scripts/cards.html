@@ -302,7 +302,7 @@ function draw(j,phase=null) {
   document.querySelectorAll("nav button").forEach((b,k)=>b.setAttribute("aria-current",k===i));
   g.setTransform(2,0,0,2,0,0);
   const rise=phase===null?1:ease(phase*1.65), lift=phase===null?0:60*(1-rise)+5*Math.sin(phase*10);
-  const bg=measured?[L,W,"#d7ed70",K,P,V,L][i]:[L,W,K,P,V,L][i];
+  const bg=measured?[L,W,"#d7ed70",K,P,V,L][i]:(r.Peak?[L,W,K,P,W,V,L]:[L,W,K,P,V,L])[i];
   const ink=bg===K?W:K;
   box(0,0,540,675,bg);
   t(">_ AGENT WRAPPED",48,17,38,ink,true);
@@ -317,6 +317,13 @@ function draw(j,phase=null) {
     cat(185,268+lift,11,W);star(86,333,4,K);star(456,420,3,K);
     t(measured?fmt(r.Chats)+(r.Chats===1?" conversation later…":" conversations later…"):"One quick question…",545,37);
     t(measured?Object.keys(r.Sources).join(" + "):"And then a few follow-ups.",580,23);
+  }else if(!measured && r.Peak && i===2){
+    t("MY CHAT RHYTHM",120,18,38,W,true);
+    t(title,209,59,38,L);
+    t(r.Peak,326,92,38,W);
+    t(r.TimingSource,369,23,38,V,true);
+    star(437,418+lift,4,L);star(364,439,2,V);
+    lines(line,494,31,W);
   }else if(!measured && i < names.length-2){
     t(label.toUpperCase(),117,18,38,ink,true);
     if(i===2){
@@ -335,8 +342,9 @@ function draw(j,phase=null) {
   }else if(measured && i===2){
     podium(rise);
   }else if(measured && i===3){
-    t(title,181,96,38,L);t("My busiest hour",227,29,38,W);
-    star(446,147+lift,4,L);star(381,189,2,W);
+    t(title,146,56,38,L);
+    t(r.Peak+" · "+r.TimingSource,211,38,38,W);
+    lines(r.TimeCaption,259,23,V,2);
     drawActivity(rise);
     t(line,542,54,38,L);t("My busiest month",579,24,38,W);
   }else if(measured && (i===1 || i===4)){
