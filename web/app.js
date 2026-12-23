@@ -235,10 +235,10 @@ function draw(j) {
       t(total >= 1e9 ? "Finally, I’m in the" : "My agents had", 137, 49);
       t(total >= 1e9 ? "billionaire club." : "a lot to say.", 194, 52);
       box(38, 233, 464, 200, K);
-      t(fmt(total), 334, 71, 55, L);
+      t(r.TotalLabel, 334, 71, 55, L);
       t("TOKENS CONSUMED", 392, 19, 59, W, true);
       for (let x = 38; x < 500; x += 16) box(x, 432, 8, 7, K);
-      t(r.Cost ? "$" + fmt(r.Cost) : fmt(r.Output), 533, 80);
+      t(r.Cost ? "$" + fmt(r.Cost) : r.OutputLabel, 533, 80);
       t(
         r.Cost ? "Estimated API cost for the same usage" : "Output tokens",
         576,
@@ -297,7 +297,7 @@ function draw(j) {
       if (r.Demo) {
         row(490, "Costliest session", "$178");
       } else {
-        row(490, "Most tokens in a session", fmt(r.MaxSessionTokens));
+        row(490, "Most tokens in a session", r.MaxSessionLabel);
       }
       row(536, "Recorded tool calls", fmt(r.ToolCalls));
       row(582, "Most-used tool", r.MostUsedToolCount
@@ -375,7 +375,7 @@ function draw(j) {
         t("Make every", 205, 51);
         t("token count.", 263, 56);
         box(38, 300, 464, 175, K);
-        t(fmt(Math.round(total / r.Sessions)), 415, 96, 54, L);
+        t(r.AverageLabel, 415, 96, 54, L);
         t("Tokens per session this year", 520, 32);
         t("Next year, shorter prompts. Probably.", 561, 23);
       }

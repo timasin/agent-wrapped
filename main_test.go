@@ -79,3 +79,15 @@ func TestPersonalities(t *testing.T) {
 		t.Fatal(p)
 	}
 }
+
+func TestTokenLabel(t *testing.T) {
+	for n, want := range map[int64]string{
+		0: "0", 999: "999", 12345: "12.35 thousand", 999999: "1 million", 1000000: "1 million",
+		6603673: "6.6 million", 999990000: "999.99 million", 999999999: "1 billion",
+		1000000000: "1 billion", 1762338271: "1.76 billion", 1780000000: "1.78 billion", 1000000000000: "1 trillion",
+	} {
+		if got := tokenLabel(n); got != want {
+			t.Errorf("%d: got %q want %q", n, got, want)
+		}
+	}
+}

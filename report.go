@@ -61,6 +61,28 @@ func sample(year int) analytics.Report {
 	return r
 }
 
+// Round display values only. Keep the underlying counts for exports and thresholds.
+func tokenLabel(n int64) string {
+	units := []string{"", "thousand", "million", "billion", "trillion", "quadrillion", "quintillion"}
+	if n < 1000 {
+		return number(n)
+	}
+	scale := int64(1000)
+	for i := 1; i < len(units); i++ {
+		step := scale / 100
+		hundredths := n / step
+		if n%step >= step/2 {
+			hundredths++
+		}
+		if hundredths < 100000 {
+			value := fmt.Sprintf("%d.%02d", hundredths/100, hundredths%100)
+			return strings.TrimSuffix(strings.TrimRight(value, "0"), ".") + " " + units[i]
+		}
+		scale *= 1000
+	}
+	return number(n)
+}
+
 func show(r Report, open, demo bool, cost, savings int) error {
 	if demo {
 		cost, savings = 4827, 1240
@@ -69,10 +91,11 @@ func show(r Report, open, demo bool, cost, savings int) error {
 	data, err := json.Marshal(struct {
 		Report
 		Persona
-		Demo          bool
-		Cost, Savings int
-		Podium        []analytics.ModelTotal
-	}{r, persona, demo, cost, savings, r.Podium()})
+		Demo                                                   bool
+		Cost, Savings                                          int
+		Podium                                                 []analytics.ModelTotal
+		TotalLabel, OutputLabel, MaxSessionLabel, AverageLabel string
+	}{r, persona, demo, cost, savings, r.Podium(), tokenLabel(r.Tokens()), tokenLabel(r.Output), tokenLabel(r.MaxSessionTokens), tokenLabel(int64(float64(r.Tokens())/float64(max(1, r.Sessions)) + 0.5))})
 	if err != nil {
 		return err
 	}

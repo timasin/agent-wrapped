@@ -120,7 +120,7 @@ func run() error {
 			TotalTokens int64
 		}{r, profile(r), r.Tokens()})
 	case "svg":
-		return template.Must(template.New("card").Funcs(template.FuncMap{"num": number}).Parse(card)).Execute(os.Stdout, r)
+		return template.Must(template.New("card").Funcs(template.FuncMap{"num": tokenLabel}).Parse(card)).Execute(os.Stdout, r)
 	case "text":
 		if r.HistoryDays > 0 {
 			fmt.Printf("%d recorded days (%d with tokens, %d history only)\n", r.ActiveDays+r.HistoryDays, r.ActiveDays, r.HistoryDays)
