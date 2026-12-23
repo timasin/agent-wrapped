@@ -1,35 +1,47 @@
 # Agent Wrapped
 
-**What kind of developer were you this year?** Turn your Claude Code and Codex history into up to seven shareable cards and a 15-second video.
+**What did you keep asking AI this year?** Discover your recurring themes, your most unexpected detour and the personality behind your prompts.
 
-[**Download for Mac, Windows or Linux**](#download-and-run) · [**Get the Claude or ChatGPT skill**](#use-the-skill) · [**Run with npm**](#run-with-one-command)
+[**Get the ChatGPT and Claude skill**](https://raw.githubusercontent.com/timasin/agent-wrapped/main/agent-wrapped-skill.zip) · [**How it works**](#make-your-chat-recap) · [**Claude Code and Codex edition**](#coding-edition)
 
-![Four fictional Agent Wrapped cards showing a year in AI coding, top models, a coding activity heatmap and the Midnight Operator personality](docs/preview.png)
+![Four sample conversation cards about writing, learning Spanish, a playful personality and a resolution](docs/chat-preview.png)
 
-*Demo data. Your recap covers only the history your coding agents saved on this computer.*
+*Fictional example. The conversation edition works in chat without a terminal, npm or a coding account.*
 
-See which model did the most work, when you coded most and what earned you a personality like Midnight Operator or Patch Artist. You can start today, even if you wrote your first prompt in January.
+## Make your chat recap
 
-**Your logs stay on your computer.** The standalone app works offline without an account, API key or AI subscription. You choose which cards to share.
+1. [Download the skill ZIP](https://raw.githubusercontent.com/timasin/agent-wrapped/main/agent-wrapped-skill.zip) and keep it zipped. [Review the source](skills/agent-wrapped/).
+2. In [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), open **Plugins → Skills → Add → Upload from your computer**. In [Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude), open **Customize → Skills → + → Create skill**. Upload the ZIP and enable the skill.
+3. Start a chat on web or desktop and try this prompt.
 
-## Use the skill
+> Make my AI Wrapped for this year from the chats you can see. Give me a playful personality, a surprising theme and a resolution. Make shareable cards.
 
-[**Download the Agent Wrapped skill (.zip)**](https://raw.githubusercontent.com/timasin/agent-wrapped/main/agent-wrapped-skill.zip) · [Review the instructions](skills/agent-wrapped/SKILL.md)
+**No upload needed for highlights.** The assistant uses available conversations or examples you supply. It tells you what it could see. A skill cannot unlock every past conversation or reach into your other accounts. If only one thread is visible, the result covers that thread.
 
-Keep the ZIP intact. Upload it once in the app you use. Availability depends on your account and workspace settings.
+The skill returns cards in the chat. Where Python and downloadable files are supported, it also makes an HTML gallery. Download and open it in a browser to save individual 1080 × 1350 PNGs. Review the cards before sharing. Skill availability and tools vary by account and workspace.
 
-| App | Where to install |
-| --- | --- |
-| [Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude) | Open **Customize → Skills → + → Create skill**, upload the ZIP and enable Agent Wrapped. |
-| [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) | Open **Plugins → Skills → Add → Upload from your computer** and select the ZIP. Review the scan result. |
+**No Skills menu?** Paste the prompt above in a regular chat for a text recap. The bundled export calculator and gallery require the skill.
 
-Try this prompt.
+### Want numbers?
 
-> Make my Agent Wrapped for this year. Explain my developer personality and draft a short LinkedIn caption.
+For counts across more conversations, use your account export where available.
 
-The skill can launch the recap if your assistant can run commands on your computer with your permission. Installing it alone gives no access to your computer or chat history. If the assistant cannot run the app, [download it below](#download-and-run), open your recap and use **Save card**. Share only a PNG or figures you want the assistant to see. Anything you upload goes to your chat provider. Keep raw session logs private.
+- [ChatGPT](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data) — **Settings → Data Controls → Export Data**.
+- [Claude](https://support.claude.com/en/articles/9450526-export-your-claude-data) — **Settings → Privacy → Export data**.
 
-**Just curious?** Ask for a demo with fictional data, or [preview it with npm](#run-with-one-command).
+Unzip the download on your computer. Conversation files contain private messages. **Uploading a file shares its contents with the chat provider.** Only attach conversation JSON files you are comfortable sharing, such as `conversations.json` or its numbered parts. Leave the rest of the archive on your device.
+
+> Make my 2026 Wrapped from these conversation files. Use Europe/Berlin time. Show me the results and make downloadable cards.
+
+The calculator counts dated user messages, conversations and active days. It finds your peak hour, busiest month and longest thread by user message count. It follows the selected ChatGPT branch when available and counts human messages in Claude. Personalities use playful English keyword rules with a thread-length fallback. Results cover the supplied files only. The gallery contains card text and figures. It does not embed the original export.
+
+## Coding edition
+
+For **Claude Code and Codex** users, the separate local app creates up to seven cards and a 15-second video from saved coding logs. It runs offline without an AI account. The downloads, npm command and technical reference below apply only to the coding edition.
+
+[**Download the coding app**](#download-and-run) · [**Run with npm**](#run-with-one-command)
+
+![Fictional examples of coding activity, top models and a developer personality](docs/preview.png)
 
 ## Download and run
 

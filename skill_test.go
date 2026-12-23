@@ -14,7 +14,7 @@ func TestSkillDownload(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer z.Close()
-	names := []string{"agent-wrapped/SKILL.md", "agent-wrapped/agents/openai.yaml"}
+	names := []string{"agent-wrapped/SKILL.md", "agent-wrapped/agents/openai.yaml", "agent-wrapped/scripts/recap.py", "agent-wrapped/scripts/cards.html"}
 	if len(z.File) != len(names) {
 		t.Fatal("unexpected files in skill ZIP")
 	}

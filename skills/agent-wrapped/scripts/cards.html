@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:">
+<title>Agent Wrapped • My year in AI</title>
+<style>
+*{box-sizing:border-box}body{background:#151323;color:#fff9ed;font:17px system-ui;margin:0 auto;padding:4vw;max-width:1450px}
+h1{font-size:clamp(34px,6vw,80px);letter-spacing:-.06em;margin:0}p{color:#c5bdd7}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:26px;margin-top:32px}
+canvas{width:100%;border-radius:16px;display:block}button{background:#fff9ed;border:0;border-radius:20px;font:bold 15px system-ui;padding:10px 20px;margin-top:12px;cursor:pointer}
+</style>
+<h1>My year in AI</h1><p></p><main></main>
+<script>
+const [scope,deck]=/*DATA*/;
+document.querySelector("p").textContent=scope+"  •  Save a card to share it.";
+const ink="#151323",lime="#c0ff58",purple="#b9a2ff",cream="#fff9ed",orange="#ff916d";
+deck.forEach(([label,title,line],i)=>{
+ const box=document.createElement("section"), c=document.createElement("canvas"), g=c.getContext("2d");
+ c.width=1080;c.height=1350;c.setAttribute("aria-label",[label,title,line].join(". "));
+ let bg=[lime,purple,ink,orange,cream][i],fg=bg===ink?lime:ink;
+ function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
+ function text(s,y,size,max=940,mono=false){
+  g.fillStyle=fg;g.font="bold "+size+"px "+(mono?"monospace":"Arial, sans-serif");g.fillText(s,70,y,max)
+ }
+ function wrap(s,y,size){
+  g.font="bold "+size+"px Arial";let row="";
+  for(const word of s.split(/\s+/)){
+   if(row && g.measureText(row+" "+word).width>935){text(row,y,size);row="";y+=size*1.14}
+   row+=(row?" ":"")+word
+  }
+  text(row,y,size)
+ }
+ rect(0,0,1080,1350,bg);text("AGENT WRAPPED  /  0"+(i+1)+" OF 0"+deck.length,95,32,940,true);
+ rect(70,128,940,5,fg);text(label.toUpperCase(),224,46,940,true);
+ g.save();g.translate(532,504);g.rotate(i%2?.09:-.09);
+ for(let j=0;j<12;j++){g.rotate(Math.PI/6);rect(-20,-206,40,412,fg)}
+ rect(-193,-139,386,266,fg);rect(-157,-102,314,192,bg);
+ for(let x of [-89,51])rect(x,-68,38,53,fg);
+ rect(-58,27,116,22,fg);rect(-78,7,20,20,fg);rect(58,7,20,20,fg);g.restore();
+ text(title,890,Math.min(190,Math.max(72,1670/title.length)));
+ wrap(line,991,47);rect(70,1164,940,4,fg);text(scope,1227,30,940,true);
+ text("github.com/timasin/agent-wrapped",1293,31,940,true);
+ const button=document.createElement("button");button.textContent="Save PNG ↓";
+ button.onclick=()=>{let a=document.createElement("a");a.href=c.toDataURL();a.download="agent-wrapped-"+(i+1)+".png";a.click()};
+ box.append(c,button);document.querySelector("main").append(box)
+});
+</script></html>

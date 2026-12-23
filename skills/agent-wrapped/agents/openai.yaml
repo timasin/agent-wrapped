@@ -1,4 +1,4 @@
 interface:
   display_name: "Agent Wrapped"
-  short_description: "Make a shareable recap of your Claude Code and Codex year"
-  default_prompt: "Use $agent-wrapped to create my coding recap for this year."
+  short_description: "Make shareable cards from your ChatGPT or Claude conversations"
+  default_prompt: "Use $agent-wrapped to create my AI conversation recap for this year."
