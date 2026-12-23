@@ -92,8 +92,8 @@ function draw(j) {
   t(">_ AGENT WRAPPED" + (r.Demo ? "  /  DEMO" : "  /  UTC"), 48, 17, 38, ink, true);
   t(String(r.Year), 48, 17, 459, ink, true);
   for (let y of [68, 608]) box(38, y, 464, 2, ink);
-  t(r.NpmLaunch ? "npx agent-wrapped" : "npx github:timasin/agent-wrapped",
-    644, r.NpmLaunch ? 22 : 17, 38, ink, true);
+  t("npx @agent-wrapped/cli",
+    644, 22, 38, ink, true);
   t("0" + (i + 1) + " / 06", 644, 15, 438, ink, true);
   function row(y, a, b) {
     box(38, y - 34, 464, 1, K);

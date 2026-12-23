@@ -31,7 +31,7 @@ const card = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" 
 {{range .Bars}}<rect x="{{.X}}" y="{{.Y}}" width="72" height="{{.H}}" rx="5" fill="#bafa56"/>
 <text x="{{.X}}" y="467" font-size="21">{{.Label}}</text>{{end}}
 <text x="64" y="555" font-size="31">{{.Sessions}} sessions   ·   {{.ActiveDays}} active days   ·   Peak {{.PeakDay}}</text>
-<text x="64" y="603" font-size="24" fill="#bafa56">{{if npmLaunch}}npx agent-wrapped{{else}}npx github:timasin/agent-wrapped{{end}}</text>
+<text x="64" y="603" font-size="24" fill="#bafa56">npx @agent-wrapped/cli</text>
 </g></svg>`
 
 type bar struct {
@@ -115,7 +115,7 @@ func run() error {
 			TotalTokens int64
 		}{r, profile(r), r.Tokens()})
 	case "svg":
-		return template.Must(template.New("card").Funcs(template.FuncMap{"num": number, "npmLaunch": func() bool { return os.Getenv("AGENT_WRAPPED_SOURCE") == "npm" }}).Parse(card)).Execute(os.Stdout, r)
+		return template.Must(template.New("card").Funcs(template.FuncMap{"num": number}).Parse(card)).Execute(os.Stdout, r)
 	case "text":
 		p := profile(r)
 		fmt.Printf("%s · %s · %d recorded tool calls\n", p.Name, p.Why, r.ToolCalls)

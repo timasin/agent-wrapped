@@ -9,21 +9,21 @@ Turn your Claude Code and Codex session history into six shareable cards. See ho
 On macOS, Linux or Windows with Node.js 18+ and npm, run this from any directory:
 
 ```sh
-npx github:timasin/agent-wrapped
+npx @agent-wrapped/cli
 ```
 
-Review the package when npm asks for approval. The CLI then reads local Claude Code and Codex logs and opens your recap in the browser. The first run downloads a checksum-verified native executable for your platform. No Go build, manual clone or API key is required. npm may use Git to resolve the GitHub package.
+Review the package when npm asks for approval. The CLI then reads local Claude Code and Codex logs and opens your recap in the browser. The first run downloads a checksum-verified native executable for your platform. No Go build, manual clone or API key is required. To explicitly request the latest release, run `npx @agent-wrapped/cli@latest`.
 
 To try fictional data without reading session logs:
 
 ```sh
-npx github:timasin/agent-wrapped -demo
+npx @agent-wrapped/cli -demo
 ```
 
 <details>
 <summary>Other installation options</summary>
 
-If Git cannot resolve the package, use the GitHub archive directly:
+To try the development version directly from GitHub:
 
 ```sh
 npx https://codeload.github.com/timasin/agent-wrapped/tar.gz/main

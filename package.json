@@ -1,5 +1,5 @@
 {
-  "name": "agent-wrapped",
+  "name": "@agent-wrapped/cli",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "bin": {
@@ -10,8 +10,7 @@
   },
   "files": [
     "cli.cjs",
-    "builds.json",
-    "registry-launch"
+    "builds.json"
   ],
   "description": "Your year in Claude Code and Codex, wrapped in six shareable cards. Runs locally.",
   "repository": {
@@ -27,9 +26,5 @@
   ],
   "publishConfig": {
     "access": "public"
-  },
-  "scripts": {
-    "prepublishOnly": "node -e \"require('node:fs').writeFileSync('registry-launch','npm')\"",
-    "postpublish": "node -e \"require('node:fs').rmSync('registry-launch',{force:true})\""
   }
 }

@@ -70,8 +70,7 @@ func show(r Report, open, demo bool, cost, savings int) error {
 		Persona
 		Demo          bool
 		Cost, Savings int
-		NpmLaunch     bool
-	}{r, persona, demo, cost, savings, os.Getenv("AGENT_WRAPPED_SOURCE") == "npm"})
+	}{r, persona, demo, cost, savings})
 	if err != nil {
 		return err
 	}
