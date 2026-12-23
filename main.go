@@ -118,6 +118,9 @@ func run() error {
 	case "text":
 		p := profile(r)
 		fmt.Printf("%s · %s · %d recorded tool calls\n", p.Name, p.Why, r.ToolCalls)
+		if r.MostUsedToolCount > 0 {
+			fmt.Printf("Most-used tool: %s (%d calls)\n", r.MostUsedTool, r.MostUsedToolCount)
+		}
 		fmt.Printf("AGENT WRAPPED / %d UTC\n%s tokens · %d sessions · %d active days · peak %s\n", r.Year, number(r.Tokens()), r.Sessions, r.ActiveDays, r.PeakDay)
 		fmt.Printf("Uncached input %s | Output %s | Cache reads %s | Cache writes %s\n", number(r.Input), number(r.Output), number(r.CacheReads), number(r.CacheWrites))
 		for _, a := range []string{"Claude Code", "Codex"} {

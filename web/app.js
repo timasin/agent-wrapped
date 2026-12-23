@@ -107,7 +107,7 @@ function draw(j) {
     let z = 23;
     g.font = "bold 23px Arial";
     g.letterSpacing = "-1.265px";
-    t(b, y, z, 500 - g.measureText(b).width);
+    t(b, y, z, Math.max(270, 500 - g.measureText(b).width));
   }
   switch (i) {
     case 0:
@@ -198,7 +198,7 @@ function draw(j) {
         26,
       );
       row(
-        464,
+        444,
         "Longest session",
         Math.floor(r.LongestMinutes / 60) +
           "h " +
@@ -206,12 +206,14 @@ function draw(j) {
           "m",
       );
       if (r.Demo) {
-        row(519, "Costliest session", "$178");
-        row(574, "Total tool calls", "84,291");
+        row(490, "Costliest session", "$178");
       } else {
-        row(519, "Most tokens in a session", fmt(r.MaxSessionTokens));
-        row(574, "Recorded tool calls", fmt(r.ToolCalls));
+        row(490, "Most tokens in a session", fmt(r.MaxSessionTokens));
       }
+      row(536, "Recorded tool calls", fmt(r.ToolCalls));
+      row(582, "Most-used tool", r.MostUsedToolCount
+        ? r.MostUsedTool + " × " + fmt(r.MostUsedToolCount)
+        : "Unavailable");
       break;
     case 4:
       const captions = {

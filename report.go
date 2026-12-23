@@ -17,7 +17,7 @@ import (
 var assets embed.FS
 
 func sample(year int) analytics.Report {
-	r := analytics.Report{Year: year, ToolCalls: 84291, Sessions: 1847, Agents: map[string]int64{}, Hours: [24]int{950, 1800, 900, 450, 230, 130, 45, 80, 120, 350, 240, 350, 150, 240, 260, 280, 300, 330, 240, 150, 160, 300, 700, 860}, LongestMinutes: 462, MaxEvents: 47, MaxSessionTokens: 45000000}
+	r := analytics.Report{Year: year, ToolCalls: 84291, MostUsedTool: "Bash", MostUsedToolCount: 32418, Sessions: 1847, Agents: map[string]int64{}, Hours: [24]int{950, 1800, 900, 450, 230, 130, 45, 80, 120, 350, 240, 350, 150, 240, 260, 280, 300, 330, 240, 150, 160, 300, 700, 860}, LongestMinutes: 462, MaxEvents: 47, MaxSessionTokens: 45000000}
 	for _, n := range r.Hours {
 		r.Events += n
 	}

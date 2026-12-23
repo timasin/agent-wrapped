@@ -94,7 +94,15 @@ The CLI does not fetch prices or calculate a bill. By default, the cards show ou
 
 Card 4, text and JSON count Claude Code assistant `tool_use` blocks and Codex `response_item` entries of type `function_call` or `custom_tool_call`. The scanner checks their UTC timestamps independently of token events. Results are excluded. Repeated call IDs within each agent count once. Missing IDs can lead to overcounting.
 
-These are requests, including ones that may fail or be denied. Zero means no supported calls were observed. Tool names, arguments and commands are excluded from reports. You still need at least one usage event to generate a report.
+These are requests, including ones that may fail or be denied. Zero means no supported calls were observed. Arguments and commands are excluded from reports. You still need at least one usage event to generate a report.
+
+### Most-used tool
+
+Card 4 shows the most frequently requested named tool and its call count, for example **Bash × 134**. The terminal summary and JSON (`MostUsedTool`, `MostUsedToolCount`) include the same result.
+
+The scanner counts exact, case-sensitive names across both agents after deduplication. Different names such as `Bash` and `exec_command` compete separately. Ties go to the alphabetically first name in Go string order. Unnamed calls contribute only to the overall total. If no names are available, the card shows Unavailable and JSON returns an empty name and zero count.
+
+Only recognized built-in names appear in reports. MCP and unrecognized tools compete individually but display as **MCP tool** or **Custom tool** to keep private identifiers out of shared cards.
 
 ### Developer personality
 

@@ -77,3 +77,36 @@ func TestSessionDurationBuckets(t *testing.T) {
 		t.Fatal(tr.Report)
 	}
 }
+
+func TestMostUsedTool(t *testing.T) {
+	tr := New(2026)
+	scan := func(agent, record string) {
+		t.Helper()
+		if err := tr.scan(strings.NewReader(record+"\n"), agent, "file"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check := func(name string, n, total int) {
+		t.Helper()
+		if tr.MostUsedTool != name || tr.MostUsedToolCount != n || tr.ToolCalls != total {
+			t.Fatalf("got %q x%d of %d", tr.MostUsedTool, tr.MostUsedToolCount, tr.ToolCalls)
+		}
+	}
+	check("", 0, 0)
+	scan("Claude Code", `{"timestamp":"2026-02-01T00:00:00Z","type":"assistant","message":{"content":[{"type":"tool_use","id":"a","name":"Read"},{"type":"tool_use","id":"b","name":"Bash"},{"type":"tool_use","id":"a","name":"Read"},{"type":"tool_use","id":"c"}]}}`)
+	check("Bash", 1, 3)
+	call := `{"timestamp":"2026-01-03T00:00:00Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"a"}}`
+	scan("Codex", call)
+	scan("Codex", call)
+	scan("Codex", strings.Replace(call, "2026", "2025", 1))
+	check("Bash", 1, 4)
+	scan("Codex", strings.Replace(call, `"a"`, `"b"`, 1))
+	check("exec_command", 2, 5)
+	custom := strings.NewReplacer("function_call", "custom_tool_call", "exec_command", "mcp__private__tool", `"a"`, `""`).Replace(call)
+	scan("Codex", custom)
+	scan("Codex", strings.Replace(custom, "private", "other", 1))
+	check("exec_command", 2, 7)
+	scan("Codex", custom)
+	scan("Codex", custom)
+	check("MCP tool", 3, 9)
+}

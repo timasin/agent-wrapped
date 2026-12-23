@@ -30,9 +30,9 @@ type Event struct {
 		Content json.RawMessage
 	}
 	Payload struct {
-		Type, ID string
-		CallID   string `json:"call_id"`
-		Info     *struct {
+		Type, ID, Name string
+		CallID         string `json:"call_id"`
+		Info           *struct {
 			Last  *Usage `json:"last_token_usage"`
 			Total *Usage `json:"total_token_usage"`
 		}
@@ -40,6 +40,8 @@ type Event struct {
 }
 
 type Report struct {
+	MostUsedTool                                                                      string
+	MostUsedToolCount                                                                 int
 	Year, Sessions, ActiveDays, Skipped                                               int
 	Input, Output, CacheReads, CacheWrites                                            int64
 	Agents                                                                            map[string]int64
@@ -62,6 +64,8 @@ type sessionStats struct {
 }
 
 type Tracker struct {
+	toolCounts map[string]int
+	leader     string
 	Report
 	days     map[string]int64
 	sessions map[string]sessionStats
@@ -69,7 +73,7 @@ type Tracker struct {
 }
 
 func New(year int) *Tracker {
-	return &Tracker{Report: Report{Year: year, Agents: map[string]int64{}}, days: map[string]int64{}, sessions: map[string]sessionStats{}, seen: map[string]bool{}}
+	return &Tracker{toolCounts: map[string]int{}, Report: Report{Year: year, Agents: map[string]int64{}}, days: map[string]int64{}, sessions: map[string]sessionStats{}, seen: map[string]bool{}}
 }
 
 func (t *Tracker) scan(reader io.Reader, agent, session string) error {
@@ -215,7 +219,7 @@ func (t *Tracker) adjustDurations(s sessionStats, delta int) {
 }
 
 func (t *Tracker) countCalls(e Event, agent string) {
-	count := func(id string) {
+	count := func(id, name string) {
 		if id != "" {
 			key := "tool:" + agent + ":" + id
 			if t.seen[key] {
@@ -224,13 +228,24 @@ func (t *Tracker) countCalls(e Event, agent string) {
 			t.seen[key] = true
 		}
 		t.ToolCalls++
+		name = strings.TrimSpace(name)
+		if name == "" {
+			return
+		}
+		t.toolCounts[name]++
+		n := t.toolCounts[name]
+		if n > t.MostUsedToolCount || (n == t.MostUsedToolCount && name < t.leader) {
+			t.leader = name
+			t.MostUsedTool = publicToolName(name)
+			t.MostUsedToolCount = n
+		}
 	}
 	if agent == "Claude Code" {
-		var blocks []struct{ Type, ID string }
+		var blocks []struct{ Type, ID, Name string }
 		if json.Unmarshal(e.Message.Content, &blocks) == nil {
 			for _, block := range blocks {
 				if block.Type == "tool_use" {
-					count(block.ID)
+					count(block.ID, block.Name)
 				}
 			}
 		}
@@ -238,6 +253,24 @@ func (t *Tracker) countCalls(e Event, agent string) {
 	}
 	switch e.Payload.Type {
 	case "function_call", "custom_tool_call":
-		count(e.Payload.CallID)
+		count(e.Payload.CallID, e.Payload.Name)
 	}
+}
+
+// Rank exact names locally. Only a public label crosses into the report.
+func publicToolName(name string) string {
+	switch name {
+	case "Bash", "Read", "Write", "Edit", "MultiEdit", "NotebookEdit", "Grep", "Glob",
+		"Agent", "Task", "TodoWrite", "WebSearch", "WebFetch", "Skill", "ToolSearch",
+		"AskUserQuestion", "EnterPlanMode", "ExitPlanMode", "TaskCreate", "TaskUpdate",
+		"TaskGet", "TaskList", "TaskOutput", "TaskStop", "SendMessage", "LS",
+		"exec_command", "write_stdin", "apply_patch", "shell", "shell_command", "view_image",
+		"update_plan", "list_mcp_resources", "read_mcp_resource", "list_mcp_resource_templates",
+		"spawn_agent", "send_input", "wait", "close_agent", "request_user_input":
+		return name
+	}
+	if strings.HasPrefix(name, "mcp__") {
+		return "MCP tool"
+	}
+	return "Custom tool"
 }
