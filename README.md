@@ -71,10 +71,10 @@ The calculator counts dated user messages, conversations and active days. It fin
 Run directly from GitHub with npm and Node 18+.
 
 ```sh
-npx github:timasin/agent-wrapped autopsy
+npx https://codeload.github.com/timasin/agent-wrapped/tar.gz/main autopsy
 ```
 
-For the short command, install the CLI once with `npm install -g github:timasin/agent-wrapped`. This also adds the `agent-wrapped` command. With Go 1.23+, use `go install ./cmd/ob` from a checkout instead.
+For the short command, install the CLI once with `npm install -g https://codeload.github.com/timasin/agent-wrapped/tar.gz/main`. This also adds the `agent-wrapped` command. With Go 1.23+, use `go install ./cmd/ob` from a checkout instead.
 
 ```sh
 ob autopsy
