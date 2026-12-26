@@ -2,7 +2,7 @@
 
 **What did you keep asking AI this year?** Discover your recurring themes, your most unexpected detour and the personality behind your prompts.
 
-[**Get the ChatGPT and Claude skill**](https://raw.githubusercontent.com/timasin/agent-wrapped/main/agent-wrapped-skill.zip) · [**How it works**](#make-your-chat-recap) · [**Claude Code and Codex edition**](#coding-edition)
+[**Get the ChatGPT and Claude skill**](https://raw.githubusercontent.com/timasin/agent-wrapped/main/agent-wrapped-skill.zip) · [**How it works**](#make-your-chat-recap) · [**Coding recap**](#coding-edition) · [**Token Autopsy**](#token-autopsy)
 
 ![Four sample conversation cards about writing, learning Spanish, a playful personality and a resolution](docs/chat-preview.png)
 
@@ -63,6 +63,37 @@ The calculator counts dated user messages, conversations and active days. It fin
 ![Sample export replay showing message volume, a prompt podium, daily activity and a chat personality](docs/chat-stats.png)
 
 *Seven cards from an export — cover, messages, prompt mix, activity, chat records, personality and resolution. Figures shown here are fictional.*
+
+## Token Autopsy
+
+**Where did my tokens go?** OpenBricks Token Autopsy reads saved Claude Code and Codex logs locally. The default window includes today and the previous 29 local calendar days. No API key or chat export is required.
+
+Run directly from GitHub with npm and Node 18+.
+
+```sh
+npx github:timasin/agent-wrapped autopsy
+```
+
+For the short command, install the CLI once with `npm install -g github:timasin/agent-wrapped`. This also adds the `agent-wrapped` command. With Go 1.23+, use `go install ./cmd/ob` from a checkout instead.
+
+```sh
+ob autopsy
+ob autopsy --agent claude
+ob autopsy --agent codex --days 7
+ob autopsy --format json
+ob compare --agent codex --days 7
+```
+
+The standalone executable also accepts `autopsy`, `token-autopsy` and `compare`. Repeat the same filters for comparisons. To analyze an archive, pass `--claude PATH`, `--codex PATH` or both. Each path accepts a JSONL file or directory. A single explicit path limits the scan to that agent unless you specify `--agent both`.
+
+### Reading the report
+
+- **Coverage.** The scanner looks under `~/.claude/projects` and `~/.codex/sessions`, respecting `CLAUDE_CONFIG_DIR` and `CODEX_HOME`. Missing default folders are optional. Counts cover saved records in the window. Claude requests use message IDs with request IDs as fallback. Codex uses the last usage block and deduplicates cumulative totals within each session when present. Sessions require a valid usage record.
+- **Cost.** USD estimates use [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) and [OpenAI](https://developers.openai.com/api/docs/pricing) standard token rates in the [rate table](internal/autopsy/report.go). Unknown models are excluded from cost and flagged. Rankings use priced requests only. Cache writes default to five minutes unless a one-hour split is logged. Estimates exclude subscription terms, tool fees, special service tiers, regional pricing and discounts. Long-context adjustments are per request for GPT-5.4 and GPT-5.5. Actual invoices may differ.
+- **Attribution.** Recorded output is exact for included usage records. The remaining categories estimate input from visible text at four UTF-8 bytes per token. The scanner carries user text, previous output tokens, tool results and visible system or developer text forward until a logged compaction. It caps the sum at each request’s input, scaling down proportionally. Other covers the remainder, including hidden context. Missing system text shows N/A. Truncation, branching, images, reasoning and missing history can affect the mix.
+- **Repeated calls** count subsequent calls with the same tool and normalized arguments in a session. Three or more consecutive identical calls count as one potential loop. A different call, user text or compaction ends the streak. Results larger than 16,000 bytes count as oversized. These are review signals. Intentional retries and polling can trigger them.
+- **Cache efficiency** is the share of all input tokens served by cache reads. Codex already includes hits in its input count. Claude reports them separately. The comparison models moving 20% of fresh uncached input to existing cache entries. It assumes no new writes and unchanged output. This is a hypothetical scenario, not a forecast.
+- **Privacy.** Analysis runs locally. The report shows a project directory basename derived from the logged working directory. Review it before sharing. Prompt bodies, tool arguments, session IDs and full paths are omitted from the report.
 
 ## Coding edition
 

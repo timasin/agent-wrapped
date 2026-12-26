@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"github.com/timasin/agent-wrapped/internal/analytics"
+	"github.com/timasin/agent-wrapped/internal/autopsy"
 	"html/template"
 	"os"
 	"path/filepath"
@@ -57,6 +58,9 @@ func (r Report) Bars() []bar {
 }
 
 func run() error {
+	if len(os.Args) > 1 && autopsy.Command(os.Args[1]) {
+		return autopsy.Run(os.Args[1:], os.Stdout)
+	}
 	year := flag.Int("year", time.Now().Year(), "calendar year")
 	claude := flag.String("claude", "", "Claude Code projects directory or JSONL file")
 	codex := flag.String("codex", "", "Codex sessions directory or JSONL file")
