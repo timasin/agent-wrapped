@@ -139,12 +139,17 @@ The last command opens your recap in your default browser. The compiled executab
 
 **Where did my tokens go?** Inspect the last 30 local calendar days of Claude Code and Codex activity. The command prints a summary and opens an offline dashboard with token usage, repeated calls, possible loops and estimated API costs.
 
-**Use [GitHub v0.5.0](https://github.com/timasin/agent-wrapped/releases/tag/v0.5.0) for Token Autopsy.** The npm release v0.3.1 supports the coding recap only.
-
-If you already [downloaded the app](#download-and-run), run the executable from a terminal with `autopsy` after its filename. For example, on Linux run `./agent-wrapped autopsy`. To install both `ob` and `agent-wrapped` globally with npm, run this once.
+Run directly with Node.js 18+ and npm.
 
 ```sh
-npm install -g https://codeload.github.com/timasin/agent-wrapped/tar.gz/refs/tags/v0.5.0
+npx @agent-wrapped/cli autopsy
+npx @agent-wrapped/cli compare
+```
+
+To install the shorter commands globally, run this once.
+
+```sh
+npm install -g @agent-wrapped/cli
 ```
 
 ```sh
@@ -200,7 +205,7 @@ Open the recap HTML in a browser. Swipe or use the arrow keys to browse.
 | LinkedIn carousel | **Print / Save PDF** creates one page per card. |
 | Video | **Save video** records a silent MP4 or WebM in supported browsers. Keep the tab visible until recording ends. |
 
-The chat skill and GitHub v0.5.0 allow three seconds per card. Six cards run 18 seconds and seven run 21. Token Autopsy has a separate **Print / Save PDF** dashboard.
+The chat skill and coding recap allow three seconds per card. Six cards run 18 seconds and seven run 21. Token Autopsy has a separate **Print / Save PDF** dashboard.
 
 ## Privacy and coverage
 
@@ -350,7 +355,7 @@ The first 12 patterns require 10 usage events. When no threshold is met, reports
 | No usage found | Check the year and log locations. Try a single JSONL file with `-claude` or `-codex`. |
 | Missing months | Run `npx @agent-wrapped/cli -format text` to see which agents contributed. Check archived logs and warnings about skipped records. |
 | Browser did not open | Open the printed HTML path or save a copy with `-format html > report.html`. |
-| Unknown command or missing `ob` | Follow the [Token Autopsy installation](#token-autopsy) for the GitHub version. |
+| Unknown command or missing `ob` | Use `npx @agent-wrapped/cli@latest autopsy` or install the [global commands](#token-autopsy). |
 
 ## Development
 
@@ -364,5 +369,9 @@ python3 scripts/test_recap.py
 node scripts/test-video.cjs
 go build .
 ```
+
+### Packaging for npm
+
+Run `node scripts/stage-npm.cjs` and then `npm pack ./dist/npm`. Publish the resulting tarball to include the [CLI README](npm/README.md). Packing the repository root includes this GitHub landing page instead.
 
 [Apache 2.0 license](LICENSE)
