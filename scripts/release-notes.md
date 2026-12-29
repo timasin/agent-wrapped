@@ -7,3 +7,5 @@ Run Agent Wrapped without Node.js, npm or Go. Choose the file for your computer 
 The executable opens your report in your browser. The report uses only activity saved on this computer. The builds are unsigned, so operating system security controls may restrict opening them. SHA256SUMS.txt lists the download checksums. The automatic source archives are for developers.
 
 Run the executable with `autopsy` for a 30-day Claude Code and Codex report. Use `autopsy --agent claude` or `autopsy --agent codex` to select one agent. Costs and input attribution are estimates.
+
+Token Autopsy now opens an offline HTML dashboard with a cache simulator and PDF printing. Use `--format text` for terminal-only output.

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/timasin/agent-wrapped/internal/localreport"
 	"io"
 	"math"
 	"os"
@@ -263,7 +264,11 @@ func Run(args []string, w io.Writer) error {
 	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	days := flags.Int("days", 30, "local calendar days including today")
 	agent := flags.String("agent", "both", "claude, codex or both")
-	format := flags.String("format", "text", "text or json")
+	defaultFormat := "text"
+	if args[0] != "compare" {
+		defaultFormat = "browser"
+	}
+	format := flags.String("format", defaultFormat, "browser, html, text or json")
 	claude := flags.String("claude", "", "Claude Code projects directory or JSONL")
 	codex := flags.String("codex", "", "Codex sessions directory or JSONL")
 	if err := flags.Parse(args[1:]); err != nil {
@@ -272,8 +277,8 @@ func Run(args []string, w io.Writer) error {
 		}
 		return err
 	}
-	if *days < 1 || *days > 3650 || flags.NArg() != 0 || (*format != "json" && *format != "text") {
-		return errors.New("expected 1–3650 days, text or json, and no positional arguments")
+	if *days < 1 || *days > 3650 || flags.NArg() != 0 || (*format != "json" && *format != "text" && *format != "html" && *format != "browser") {
+		return errors.New("expected 1–3650 days, browser, html, text or json, and no positional arguments")
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -312,7 +317,14 @@ func Run(args []string, w io.Writer) error {
 	if *format == "json" {
 		return json.NewEncoder(w).Encode(r)
 	}
+	render := func(out io.Writer) error { return r.html(out, s.start, s.end) }
+	if *format == "html" {
+		return render(w)
+	}
 	r.render(w, args[0] == "compare")
+	if *format == "browser" {
+		return localreport.Open(w, "token-autopsy", render)
+	}
 	return nil
 }
 

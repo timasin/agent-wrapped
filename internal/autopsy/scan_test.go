@@ -85,7 +85,7 @@ func TestCommand(t *testing.T) {
 	t.Setenv("CODEX_HOME", root)
 	raw := `{"type":"event_msg","timestamp":"` + time.Now().UTC().Format(time.RFC3339) + `","payload":{"type":"token_count","info":{"last_token_usage":{"input_tokens":100,"cached_input_tokens":50,"output_tokens":10}}}}`
 	path := fixture(t, "bad json\n"+raw+"\n"+strings.Replace(raw, "100", "-1", 1))
-	for _, args := range [][]string{{"autopsy", "--agent", "codex", "--codex", path}, {"compare", "--codex", path}} {
+	for _, args := range [][]string{{"autopsy", "--format", "text", "--agent", "codex", "--codex", path}, {"compare", "--codex", path}} {
 		var out bytes.Buffer
 		if err := Run(args, &out); err != nil {
 			t.Fatal(err)

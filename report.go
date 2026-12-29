@@ -5,10 +5,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/timasin/agent-wrapped/internal/analytics"
+	"github.com/timasin/agent-wrapped/internal/localreport"
+	"io"
 	"os"
-	"os/exec"
-	"path/filepath"
-	"runtime"
 	"strings"
 	"time"
 )
@@ -124,32 +123,5 @@ func show(r Report, open, demo bool, cost, savings int) error {
 		_, err = fmt.Print(html)
 		return err
 	}
-	f, err := os.CreateTemp("", "agent-wrapped-*.html")
-	if err != nil {
-		return err
-	}
-	_, err = f.WriteString(html)
-	closeErr := f.Close()
-	if err != nil {
-		return err
-	}
-	if closeErr != nil {
-		return closeErr
-	}
-	path, err := filepath.Abs(f.Name())
-	if err != nil {
-		return err
-	}
-	fmt.Println("Local report", path)
-	cmd := exec.Command("xdg-open", path)
-	switch runtime.GOOS {
-	case "darwin":
-		cmd = exec.Command("open", path)
-	case "windows":
-		cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", path)
-	}
-	if err := cmd.Start(); err != nil {
-		fmt.Fprintln(os.Stderr, "Open the report file manually.")
-	}
-	return nil
+	return localreport.Open(os.Stdout, "agent-wrapped", func(w io.Writer) error { _, err := io.WriteString(w, html); return err })
 }

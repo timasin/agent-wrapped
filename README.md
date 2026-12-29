@@ -68,6 +68,10 @@ The calculator counts dated user messages, conversations and active days. It fin
 
 **Where did my tokens go?** OpenBricks Token Autopsy reads saved Claude Code and Codex logs locally. The default window includes today and the previous 29 local calendar days. No API key or chat export is required.
 
+After scanning, **Token Autopsy prints a terminal summary and opens a local HTML dashboard**. Explore token categories, cache efficiency, potential loops and project costs. Adjust the cache slider to model savings, or use **Print / Save PDF**. The report works offline and contains aggregate figures and the top project name. The terminal prints the temporary file path so you can open it manually or copy it before the system removes it.
+
+![Example Token Autopsy dashboard with fictional usage](docs/token-autopsy.png)
+
 Run directly from GitHub with npm and Node 18+.
 
 ```sh
@@ -80,11 +84,13 @@ For the short command, install the CLI once with `npm install -g https://codeloa
 ob autopsy
 ob autopsy --agent claude
 ob autopsy --agent codex --days 7
+ob autopsy --format text
+ob autopsy --format html > autopsy.html
 ob autopsy --format json
 ob compare --agent codex --days 7
 ```
 
-The standalone executable also accepts `autopsy`, `token-autopsy` and `compare`. Repeat the same filters for comparisons. To analyze an archive, pass `--claude PATH`, `--codex PATH` or both. Each path accepts a JSONL file or directory. A single explicit path limits the scan to that agent unless you specify `--agent both`.
+Explicit text, HTML and JSON formats write to standard output without opening the browser. The standalone executable also accepts `autopsy`, `token-autopsy` and `compare`. Repeat the same filters for comparisons. To analyze an archive, pass `--claude PATH`, `--codex PATH` or both. Each path accepts a JSONL file or directory. A single explicit path limits the scan to that agent unless you specify `--agent both`.
 
 ### Reading the report
 

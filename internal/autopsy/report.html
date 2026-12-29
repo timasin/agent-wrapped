@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Token Autopsy · OpenBricks</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#141322;--lime:#beff55;--ivory:#fff7e8;--purple:#b8a2ff;--orange:#ff9271}
+body{margin:0;background:#17171b;color:var(--ink);font:16px/1.35 Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;padding:24px;margin:auto}
+header,footer,.line,.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{color:var(--ivory);flex-wrap:wrap}
+header{margin-bottom:20px}
+code,.tag,button{font:bold 14px/1.4 monospace;letter-spacing:.04em}
+header code{color:var(--lime)}
+button{border:1px solid #827f93;background:none;color:inherit;padding:9px 16px;cursor:pointer;border-radius:8px}
+button:hover{color:var(--ink);background:var(--lime)}
+section{border-radius:16px;padding:28px;min-width:0;background:var(--ivory)}
+.hero{background:var(--lime);padding:30px 34px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(44px,7vw,86px);letter-spacing:-.075em;line-height:1.04;margin:7px 0 12px}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.05;letter-spacing:-.055em;margin:8px 0 22px}
+.hero svg{width:160px;flex-shrink:0;margin-right:2%}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);margin-top:24px;border-top:2px solid;padding-top:20px;gap:16px}
+.kpis b,.big{display:block;font-size:clamp(28px,4vw,48px);letter-spacing:-.055em;line-height:1.14;overflow-wrap:anywhere}
+.kpis span{font-size:15px;font-weight:bold}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin:16px 0}
+.line{border-top:1px solid #14132255;padding:13px 0}
+.line b{font-size:24px;letter-spacing:-.04em;text-align:right;overflow-wrap:anywhere;min-width:0}
+.line span{max-width:65%}
+small,footer,p{font-size:14px}
+small{display:block;margin-top:3px}
+.bar{display:grid;grid-template-columns:130px 1fr 62px;align-items:center;gap:12px;margin:19px 0}
+.bar b{text-align:right}
+.track{background:#e2dacd;border-radius:3px;overflow:hidden}
+.track i{display:block;height:19px;background:var(--fill);min-width:3px;border-right:2px solid var(--ink)}
+.bar:nth-child(1){--fill:#8b66f4}.bar:nth-child(2){--fill:#ff805a}.bar:nth-child(3){--fill:#55bfb5}.bar:nth-child(4){--fill:#8fd52a}.bar:nth-child(5){--fill:var(--ink)}
+.purple{background:var(--purple)}.orange{background:var(--orange)}
+.dark{background:var(--ink);border:1px solid #535064;color:var(--ivory)}
+.dark .tag,.dark .big{color:var(--lime)}
+input{width:100%;margin:16px 0;accent-color:var(--lime)}
+.note{margin-top:16px;padding:12px;background:var(--ivory);border-radius:8px}
+summary{cursor:pointer;font-weight:bold}details p{margin-top:10px}
+footer{padding:8px 0 20px;color:#c5c1d3}
+@media(max-width:760px){main{padding:14px}.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}section,.hero{padding:20px}.hero svg{width:76px;margin:0}.bar{grid-template-columns:110px 1fr 55px;gap:6px;font-size:14px}.tag,button,code{font-size:12px}}
+@media(max-width:460px){.hero svg{display:none}.kpis b{font-size:26px}.line b{font-size:20px}}
+@media print{@page{size:A4;margin:8mm}body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{padding:0}header,footer{color:var(--ink)}header code{color:inherit}button,input,details{display:none}.grid{grid-template-columns:1.15fr 1fr;gap:8px;margin:8px 0}.kpis{grid-template-columns:repeat(4,1fr);margin-top:12px;padding-top:10px}.kpis b,.big{font-size:27px}h1{font-size:44px}h2{font-size:23px;margin-bottom:12px}.hero svg{width:90px}.hero,section{padding:15px}.line{padding:7px 0}.bar{margin:11px 0}.line b{font-size:19px}section{break-inside:avoid}small,p,footer{font-size:12px}}
+</style>
+<main>
+<header><code>&gt;_ OPENBRICKS / LOCAL REPORT</code><button id="print">Print / Save PDF</button></header>
+<section class="hero">
+<div class="between"><div>
+<div class="tag">{{.Agent}} · {{.Period}}</div>
+<h1>Token Autopsy</h1>
+<div>Last {{.Days}} {{if eq .Days 1}}day{{else}}days{{end}} · {{count .ClaudeRequests}} Claude Code requests · {{count .CodexRequests}} Codex requests</div>
+</div>
+<svg viewBox="0 0 32 24" aria-hidden="true" fill="#141322" shape-rendering="crispEdges">
+<path d="M7 1h2v2h2v2h10V3h2V1h2v5h2v9h-2v5H7v-5H5V6h2z"/>
+<path fill="#fff7e8" d="M8 4h1v2h2v1h10V6h2V4h1v4h1v6H7V8h1z"/>
+<path d="M10 9h2v3h-2zm10 0h2v3h-2zm-6 2h4v1h-4zM4 13h24v9h2v2H2v-2h2z"/>
+<path fill="#b8a2ff" d="M6 15h20v7H6z"/>
+<path d="M12 19h2v2h-2zm3-2h2v4h-2zm3-1h2v5h-2zM1 1h1v3H1zM0 2h3v1H0zm29 4h1v3h-1zm-1 1h3v1h-3z"/>
+</svg></div>
+<div class="kpis">
+<div><span>Estimated API cost</span><b>{{if .Priced}}{{usd .EstimatedUSD}}{{else}}N/A{{end}}</b></div>
+<div><span>Sessions</span><b>{{count .Sessions}}</b></div>
+<div><span>Model requests</span><b>{{count .Requests}}</b></div>
+<div><span>Total tokens</span><b title="{{.Tokens}}">{{compact .Tokens}}</b></div>
+</div>
+{{if or .Skipped .Unpriced}}<p class="note">{{if .Unpriced}}Prices available for {{.Priced}} of {{.Requests}} requests. Costs and rankings cover priced requests only.{{end}} {{if .Skipped}}Skipped records: {{.Skipped}}.{{end}}</p>{{end}}
+</section>
+<div class="grid">
+<section>
+<div class="tag">01 / TOKEN MIX</div>
+<h2>Where your tokens went</h2>
+<div>{{range .Breakdown}}
+<div class="bar" title="{{.Tokens}} tokens"><span>{{.Label}}</span><div class="track">{{if .Tokens}}<i style="width:{{.Percent}}%"></i>{{end}}</div><b>{{.Share}}</b></div>
+{{end}}</div>
+<details><summary>How the estimates work</summary><p>Output comes from usage records. Input attribution uses visible text and prior outputs. Other includes unseen context. N/A means no system text was identified.</p>
+<p>Input: {{.Input}} tokens, including {{.CacheReads}} cache reads and {{.CacheWrites}} cache writes. Output: {{.Output}} tokens.</p></details>
+</section>
+<section class="purple">
+<div class="tag">02 / DIAGNOSTICS</div>
+<h2>Patterns to review</h2>
+<div class="line"><span>Repeated tool calls<small>Same tool and arguments in a session</small></span><b>{{count .Repeated}}</b></div>
+<div class="line"><span>Potential agent loops<small>Three or more identical calls in a row</small></span><b>{{count .Loops}}</b></div>
+<div class="line"><span>Oversized tool results<small>Over 16,000 bytes each</small></span><b>{{count .Oversized}}</b></div>
+<div class="line"><span>Cache efficiency<small>Share of input served from cache</small></span><b>{{.Cache}}</b></div>
+</section>
+<section class="orange">
+<div class="tag">03 / COST LEADERS</div>
+<h2>Biggest spenders</h2>
+{{if .Priced}}<div class="line"><span>Most expensive session</span><b>{{usd .MaxSessionUSD}}</b></div>
+<div class="line"><span>Most expensive project<small>{{.Project}}</small></span><b>{{usd .MaxProjectUSD}}</b></div>
+<p>API-equivalent estimates use model list prices. Your subscription or invoice may differ.</p>
+{{else}}<p>No matching model prices. Session and project costs are unavailable.</p>{{end}}
+</section>
+<section class="dark">
+<div class="tag">04 / CACHE SIMULATOR</div>
+<h2>What could you save?</h2>
+{{if .Priced}}
+<label for="reuse">Serve <b id="pct">20%</b> of fresh input from cache</label>
+<input id="reuse" type="range" min="0" max="100" step="5" value="20">
+<output class="big" for="reuse" id="savings">{{usd .SavingsUSD}}</output>
+<p>Potential savings · <span id="modeled"></span></p>
+<small>Assumes existing cache entries and unchanged output.</small>
+{{else}}<p>Savings require at least one priced request.</p>{{end}}
+</section>
+</div>
+<footer>Based on saved local history only. Review project names before sharing.<code>ob autopsy</code></footer>
+</main>
+<script>
+document.getElementById("print").onclick=()=>window.print();
+const slider=document.getElementById("reuse");
+if(slider){
+ const money=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
+ slider.oninput=()=>{
+   const savings={{.SavingsUSD}}*Number(slider.value)/20;
+   document.getElementById("pct").textContent=slider.value+"%";
+   document.getElementById("savings").textContent=money.format(savings);
+   document.getElementById("modeled").textContent=money.format({{.EstimatedUSD}}-savings)+" modeled cost";
+ };
+ slider.oninput();
+}
+</script>
+</html>
