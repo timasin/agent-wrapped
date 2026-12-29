@@ -9,3 +9,5 @@ The executable opens your report in your browser. The report uses only activity 
 Run the executable with `autopsy` for a 30-day Claude Code and Codex report. Use `autopsy --agent claude` or `autopsy --agent codex` to select one agent. Costs and input attribution are estimates.
 
 Token Autopsy now opens an offline HTML dashboard with a cache simulator and PDF printing. Use `--format text` for terminal-only output.
+
+Compare net cache savings, additional reuse and alternative model prices with or without cache hits in the dashboard or with `ob compare`.

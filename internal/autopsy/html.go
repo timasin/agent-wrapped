@@ -24,7 +24,7 @@ type dashboard struct {
 }
 
 var dashboardTemplate = template.Must(template.New("autopsy").Funcs(template.FuncMap{
-	"count": count, "compact": compact,
+	"change": change, "count": count, "compact": compact,
 	"usd": func(v float64) string { return fmt.Sprintf("$%.2f", v) },
 }).Parse(page))
 

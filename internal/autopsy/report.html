@@ -46,6 +46,24 @@ footer{padding:8px 0 20px;color:#c5c1d3}
 @media(max-width:760px){main{padding:14px}.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}section,.hero{padding:20px}.hero svg{width:76px;margin:0}.bar{grid-template-columns:110px 1fr 55px;gap:6px;font-size:14px}.tag,button,code{font-size:12px}}
 @media(max-width:460px){.hero svg{display:none}.kpis b{font-size:26px}.line b{font-size:20px}}
 @media print{@page{size:A4;margin:8mm}body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{padding:0}header,footer{color:var(--ink)}header code{color:inherit}button,input,details{display:none}.grid{grid-template-columns:1.15fr 1fr;gap:8px;margin:8px 0}.kpis{grid-template-columns:repeat(4,1fr);margin-top:12px;padding-top:10px}.kpis b,.big{font-size:27px}h1{font-size:44px}h2{font-size:23px;margin-bottom:12px}.hero svg{width:90px}.hero,section{padding:15px}.line{padding:7px 0}.bar{margin:11px 0}.line b{font-size:19px}section{break-inside:avoid}small,p,footer{font-size:12px}}
+.dark .big{margin-top:14px}.dark .between{margin-top:6px}
+.sim{background:var(--lime);margin-bottom:16px}
+.sim input{accent-color:var(--ink)}
+.scenario{display:grid;grid-template-columns:1.55fr 1fr;gap:32px}
+.scenario>div+div{border-left:2px solid;padding-left:28px}
+.switch{display:inline-flex;gap:3px;padding:4px;background:#e8dfd3;border-radius:12px;margin:18px 0}
+.switch button{border:0;font:700 15px Arial}
+.switch button[aria-pressed=true]{background:var(--ink);color:var(--lime)}
+.model{display:grid;grid-template-columns:1.5fr 1fr 1fr;align-items:center;gap:8px;padding:13px 0;border-top:1px solid #14132244}
+.model>:nth-child(n+2){text-align:right}
+.headings{font-size:14px;color:#514e60}
+.entry strong{font-size:21px}
+.entry div:last-child b{background:var(--lime);padding:3px 8px;border-radius:6px;display:inline-block}
+.entry.more div:last-child b{background:var(--orange)}
+.entry.even div:last-child b{background:var(--purple)}
+.limit{color:#912c12}.models p:last-of-type{margin-top:16px;font-weight:bold}
+@media(max-width:650px){.scenario{grid-template-columns:1fr;gap:14px}.scenario>div+div{padding:10px 0 0;border:0;border-top:1px solid}.model{grid-template-columns:1.2fr 1fr 1fr;font-size:13px;overflow-wrap:anywhere}.model small{font-size:12px}.entry strong{font-size:15px}.switch button{font-size:13px;padding:10px}.entry div:last-child b{padding:3px}}
+@media print{.sim{break-before:page}.switch{display:none}.models{break-inside:avoid}.scenario{grid-template-columns:1.55fr 1fr}.model{grid-template-columns:1.5fr 1fr 1fr}}
 </style>
 <main>
 <header><code>&gt;_ OPENBRICKS / LOCAL REPORT</code><button id="print">Print / Save PDF</button></header>
@@ -97,17 +115,50 @@ footer{padding:8px 0 20px;color:#c5c1d3}
 {{else}}<p>No matching model prices. Session and project costs are unavailable.</p>{{end}}
 </section>
 <section class="dark">
-<div class="tag">04 / CACHE SIMULATOR</div>
-<h2>What could you save?</h2>
+<div class="tag">04 / CACHE IMPACT</div>
+<h2>What caching saved</h2>
 {{if .Priced}}
-<label for="reuse">Serve <b id="pct">20%</b> of fresh input from cache</label>
-<input id="reuse" type="range" min="0" max="100" step="5" value="20">
-<output class="big" for="reuse" id="savings">{{usd .SavingsUSD}}</output>
-<p>Potential savings · <span id="modeled"></span></p>
-<small>Assumes existing cache entries and unchanged output.</small>
-{{else}}<p>Savings require at least one priced request.</p>{{end}}
+<div class="between"><span>Without caching</span><b>{{usd .WithoutCacheUSD}}</b></div>
+<div class="between"><span>Current estimate</span><b>{{usd .EstimatedUSD}}</b></div>
+<div class="big">{{usd .CacheSavingsUSD}}</div>
+<small>Net savings after cache write fees{{if lt .CacheSavingsUSD 0.0}} · Writes cost more than reads saved{{end}}</small>
+{{else}}<p>Cache savings require priced requests.</p>{{end}}
 </section>
 </div>
+{{if .Priced}}
+<section class="sim">
+<div class="tag">05 / CACHE SIMULATOR</div>
+<h2>How much more could you save?</h2>
+<div class="scenario">
+<div>
+<label for="reuse">Cache <b id="pct">20%</b> of the remaining fresh input</label>
+<input id="reuse" type="range" min="0" max="100" step="5" value="20">
+<p>{{compact .PricedFreshInput}} fresh input tokens are modeled in this simulation. It keeps {{compact .PricedReads}} existing cache reads, {{compact .PricedWrites}} cache writes and all output unchanged.</p>
+</div>
+<div><output class="big" for="reuse" id="savings">{{usd .SavingsUSD}}</output>
+<b>Additional potential savings</b>
+<small id="modeled"></small></div>
+</div>
+</section>
+<section class="models">
+<div class="tag">06 / MODEL COMPARISON</div>
+<h2>What if you switched models?</h2>
+<p>Current estimate <b>{{usd .EstimatedUSD}}</b> · {{count .Priced}} priced requests. Keep the token counts fixed and change the rates.</p>
+<div class="switch" role="group" aria-label="Comparison scenario">
+<button id="warm" aria-pressed="true">Same cache mix</button>
+<button id="cold" aria-pressed="false">No cache</button>
+</div>
+<div class="model headings"><span>Target model</span><span>Estimated cost</span><span>vs current</span></div>
+{{range .Comparisons}}
+<div class="model entry" data-warm="{{.CostUSD}}" data-cold="{{.WithoutCacheUSD}}">
+<div><b>{{.Name}}</b>{{if .OverLimit}}<small class="limit">{{.OverLimit}} over limit · price only</small>{{end}}</div>
+<strong>{{usd .CostUSD}}</strong><div><b>{{change .SavingsPct}}</b><small></small></div>
+</div>
+{{end}}
+<p id="basis">Same cache mix assumes the recorded hits recur at the new provider. Cache writes use its own rates.</p>
+<small>These scenarios are independent of the slider. Prices as of 29 Dec 2026. Tokenization, output length, availability and quality can vary. Check context limits before switching.</small>
+</section>
+{{end}}
 <footer>Based on saved local history only. Review project names before sharing.<code>ob autopsy</code></footer>
 </main>
 <script>
@@ -122,6 +173,28 @@ if(slider){
    document.getElementById("modeled").textContent=money.format({{.EstimatedUSD}}-savings)+" modeled cost";
  };
  slider.oninput();
+ const baseline={{.EstimatedUSD}};
+ const warm=document.getElementById("warm"),cold=document.getElementById("cold");
+ const note=document.getElementById("basis"),initial=note.textContent;
+ function scenario(useHits){
+   warm.setAttribute("aria-pressed",String(useHits));
+   cold.setAttribute("aria-pressed",String(!useHits));
+   note.textContent=useHits?initial:"No cache charges all target input at standard input rates. The current estimate still includes your existing cache benefit.";
+   for(const row of document.querySelectorAll(".entry")){
+     const cost=Number(useHits?row.dataset.warm:row.dataset.cold);
+     const delta=baseline-cost;
+     const pct=baseline?100*delta/baseline:0;
+     const even=Math.abs(pct)<0.05;
+     row.classList.toggle("more",!even&&delta<0);
+     row.classList.toggle("even",even);
+     row.querySelector("strong").textContent=money.format(cost);
+     row.lastElementChild.querySelector("b").textContent=even?"Even":Math.abs(pct).toFixed(1)+(delta<0?"% more":"% less");
+     row.lastElementChild.querySelector("small").textContent=money.format(Math.abs(delta))+(delta<0?" extra":" saved");
+   }
+ }
+ warm.onclick=()=>scenario(true);
+ cold.onclick=()=>scenario(false);
+ scenario(true);
 }
 </script>
 </html>

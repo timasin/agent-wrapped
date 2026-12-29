@@ -48,6 +48,9 @@ var rates = map[string]rate{
 var suffix = regexp.MustCompile(`-([0-9]{8}|[0-9]{4}-[0-9]{2}-[0-9]{2})$`)
 
 type Report struct {
+	WithoutCacheUSD, CacheSavingsUSD                       float64
+	PricedFreshInput, PricedWrites, PricedReads            int64
+	Comparisons                                            []Comparison
 	Days                                                   int
 	CacheEfficiencyPct                                     *float64
 	ClaudeRequests, CodexRequests                          int
@@ -108,16 +111,13 @@ func (s *scan) request(sid, cwd, model string, u usage, st *session) {
 		s.Unpriced++
 		return
 	}
-	if model == "claude-haiku-5-5" && input > 100000 {
-		r = rate{.5, 2.5, .05}
-	}
-	if (model == "gpt-5.4" || model == "gpt-5.5") && input > 272000 {
-		r.input *= 2
-		r.read *= 2
-		r.output *= 1.5
-	}
-	writes := float64(u.Write-u.Creation.Long)*1.25 + float64(u.Creation.Long)*2
-	cost := ((float64(u.Input)+writes)*r.input + float64(u.Read)*r.read + float64(u.Output)*r.output) / 1e6
+	cost, without := reprice(model, r, u)
+	s.WithoutCacheUSD += without
+	s.PricedFreshInput += u.Input
+	s.PricedWrites += u.Write
+	s.PricedReads += u.Read
+	s.compareUsage(u)
+	r = adjusted(model, r, input)
 	s.EstimatedUSD += cost
 	s.sessionCost[sid] += cost
 	s.projectCost[cwd] += cost
@@ -126,6 +126,7 @@ func (s *scan) request(sid, cwd, model string, u usage, st *session) {
 }
 
 func (s *scan) finish() Report {
+	s.finalizeCosts()
 	s.Sessions = len(s.sessionCost)
 	if s.ClaudeRequests == 0 {
 		s.Agent = "Codex"
@@ -192,7 +193,7 @@ func (r Report) render(w io.Writer, compare bool) {
 	}
 	title := "TOKEN AUTOPSY"
 	if compare {
-		title = "CACHE COMPARISON"
+		title = "COST COMPARISON"
 	}
 	fmt.Fprintf(w, "\n  OPENBRICKS / %s\n  %s\n  Last %d days · %s\n\n", title, strings.Repeat("─", 43), r.Days, r.Agent)
 	if r.Unpriced > 0 {
@@ -202,10 +203,22 @@ func (r Report) render(w io.Writer, compare bool) {
 		fmt.Fprintf(w, "  Skipped records · %d\n", r.Skipped)
 	}
 	row("EST. API COST", money(r.EstimatedUSD))
+	if r.Requests > r.Unpriced {
+		row("Without caching", money(r.WithoutCacheUSD))
+		if r.CacheSavingsUSD < 0 {
+			row("Net cache overhead", money(-r.CacheSavingsUSD))
+		} else {
+			row("Net cache savings", money(r.CacheSavingsUSD))
+		}
+	}
 	if compare {
-		row("Modeled API cost¹", money(r.EstimatedUSD-r.SavingsUSD))
-		row("Potential savings", money(r.SavingsUSD))
-		fmt.Fprintln(w, "\n  ¹ Models 20% of fresh input as cache hits.\n  Assumes existing cache entries. Actual reuse varies.")
+		if r.Requests == r.Unpriced {
+			return
+		}
+		row("Modeled API cost", money(r.EstimatedUSD-r.SavingsUSD))
+		row("Additional savings", money(r.SavingsUSD))
+		fmt.Fprintln(w, "\n    Models 20% of fresh input as cache hits.\n  Assumes existing cache entries. Actual reuse varies.")
+		r.table(w)
 		return
 	}
 	row("Sessions", count(r.Sessions))

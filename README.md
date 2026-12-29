@@ -92,6 +92,18 @@ ob compare --agent codex --days 7
 
 Explicit text, HTML and JSON formats write to standard output without opening the browser. The standalone executable also accepts `autopsy`, `token-autopsy` and `compare`. Repeat the same filters for comparisons. To analyze an archive, pass `--claude PATH`, `--codex PATH` or both. Each path accepts a JSONL file or directory. A single explicit path limits the scan to that agent unless you specify `--agent both`.
 
+### How much did caching save?
+
+The dashboard and `ob compare` use the same priced requests for all scenarios. **Without caching** bills all input, including cache reads and writes, at standard input rates. **Net cache savings** subtracts estimated current cost, including cache write premiums, from that baseline. A negative result means the write premiums outweighed the read discounts.
+
+**Additional savings** only models fresh input. Even with billions of cache reads, the slider can show a few cents when nearly all remaining input is cache creation. Existing reads and writes are held fixed. The slider starts at 20%.
+
+### What if you switched models?
+
+Compare the same workload with GPT-5.4, Claude Sonnet 4.6, DeepSeek V4.1 Flash and GPT-OSS 120B on Groq. **Same cache mix** preserves read counts and applies the target's write policy. **No cache** prices all target input at its normal input rate. Both compare with the current cached estimate, independently of the slider. DeepSeek shows two scenarios with all traffic priced off-peak or at peak rates. Requests over target limits are flagged and included for price comparison only.
+
+Rates use [OpenAI](https://developers.openai.com/api/docs/models/gpt-5.4), [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing), [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) and [Groq](https://console.groq.com/docs/model/openai%2Fgpt-oss-120b) list prices checked 29 December 2026. This offline calculation sends no requests to these providers. It does not predict quality, changes in tokenization, output length, or whether another provider will achieve the same hit rate.
+
 ### Reading the report
 
 - **Coverage.** The scanner looks under `~/.claude/projects` and `~/.codex/sessions`, respecting `CLAUDE_CONFIG_DIR` and `CODEX_HOME`. Missing default folders are optional. Counts cover saved records in the window. Claude requests use message IDs with request IDs as fallback. Codex uses the last usage block and deduplicates cumulative totals within each session when present. Sessions require a valid usage record.
